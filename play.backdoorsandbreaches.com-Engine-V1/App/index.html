@@ -3,7 +3,7 @@
   Backdoors & Breaches online: game page (B&B Shuffle | Engine-V1 by Richard Phung/P3hndrx, maintained by
   Black Hills Information Security: https://github.com/blackhillsinfosec/play.backdoorsandbreaches.com, GNU GPL v3).
   Modified by Wildcard Group, 18 October 2026: Wildcard Group header, toolbar, footer and styling (wildcard-game.css);
-  deck selector reduced to Core V3.1 and Core V3.1 + Wildcard Group expansion; labels use the BHIS Visual Guide v6
+  deck selector reduced to Core V3.1, Core V3.1 + Wildcard Group expansion and (30 November 2026) the MEGA Deck with and without our expansion; labels use the BHIS Visual Guide v6
   terms; Google Fonts replaced by self-hosted Archivo and Source Serif 4. See MODIFICATIONS.md in the site root.
   20 October 2026: visit statistics with Plausible (assets/wg-analytics.js), no change to the game engine.
   Backdoors & Breaches is the property of Black Hills InfoSec.
@@ -69,6 +69,8 @@
               <br>
               <input type="radio" id="corev3.1" name="deck" value="CoreV3.1" ><label for="corev3.1">Core V3.1</label><br>
               <input type="radio" id="wildcardgroup" name="deck" value="WildcardGroup" ><label for="wildcardgroup">Core V3.1 + Wildcard Group expansion</label><br>
+              <input type="radio" id="megadeck" name="deck" value="MegaDeck" ><label for="megadeck">The MEGA Deck (all BHIS and partner decks)</label><br>
+              <input type="radio" id="megawildcard" name="deck" value="MegaWildcard" ><label for="megawildcard">The MEGA Deck + Wildcard Group expansion</label><br>
               <br>
           <button type="submit" class="btn" >Load deck</button>
           <button type="button" class="btn cancel" onclick="closedeckselector()">Close</button>

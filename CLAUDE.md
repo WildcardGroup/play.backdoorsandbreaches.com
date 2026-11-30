@@ -14,6 +14,7 @@ A GPLv3 fork of BHIS's play.backdoorsandbreaches.com; the repository root is the
 
 ## Working
 - Preview: `python3 tools/serve.py`, then http://127.0.0.1:8791/ (no browser cache). In the Claude app: preview `play-local`.
+- Four decks: Core V3.1, Core + Wildcard (`App/decks/WildcardGroup/`), the MEGA Deck (`App/decks/EverythingDeck/carddb.json`) and MEGA + Wildcard (`App/decks/MegaWildcard/`). The MEGA lists point at the other deck folders, so images are never duplicated.
 - Our deck is `App/decks/WildcardGroup/` (cards 1449 x 2000, except where noted in `MODIFICATIONS.md`). `App/decks/WildCard/` is BHIS's own copy
   of the expansion and must stay identical to their branch `ICS-OT-V1.1`.
 - Raise `DECK_DATA_VERSION` in `App/deck-script.js` whenever a `carddb.json` changes, and add `?v=` to a changed card image in `carddb.json`.
