@@ -3,7 +3,7 @@
 //
 // Modified by Wildcard Group (18 October 2026): deck loader limited to Core V3.1 and
 // Core V3.1 + Wildcard Group expansion, ?deck= URL parameter, attribution text. See MODIFICATIONS.md.
-// Modified by Wildcard Group (30 November 2026): the MEGA Deck and the MEGA Deck + Wildcard Group expansion added.
+// Modified by Wildcard Group (30 November 2026): the MEGA Deck + Wildcard Group expansion added.
 //
 
 //UI Elements
@@ -62,11 +62,7 @@ function opendeckselector() {
       if (selecteddeck == 'WildcardGroup'){
           cardlist = 'decks/WildcardGroup/carddb.json'
           }
-      // Wildcard Group, 30 November 2026: the BHIS MEGA Deck (Everything Deck), alone and with our expansion
-      if (selecteddeck == 'Everything Deck' || selecteddeck == 'MegaDeck'){
-          selecteddeck = 'MegaDeck';
-          cardlist = 'decks/EverythingDeck/carddb.json'
-          }
+      // Wildcard Group, 30 November 2026: the BHIS MEGA Deck (Everything Deck) with our expansion
       if (selecteddeck == 'MegaWildcard'){
           cardlist = 'decks/MegaWildcard/carddb.json'
           }
