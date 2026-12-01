@@ -49,10 +49,11 @@ MASTER_KEYS = {'narrative', 'findings', 'default_finding', 'on_fail', 'hints', '
                'facilitator', 'human_indicators', 'rationale', 'response', 'ground_truth', 'facilitator_note', 'effect',
                'provenance', 'classification', 'status', 'client_ref', 'attack', 'procedures'}
 # Built-in denylist: product names of the vendor whose material this library does not carry, and internal path fragments.
-# Case-sensitive on purpose: "checkpoint" is an ordinary word in incident response. Client names go in <library>/denylist.txt.
+# Case-sensitive on purpose: "checkpoint" is an ordinary word in incident response. Product names such as OneDrive and Windows paths
+# are ordinary scenario text, so they are not listed. Client names go in <library>/denylist.txt.
 BUILTIN_TERMS = ['discussion points for sales']
 BUILTIN_PATTERNS = [r'\bCheck ?Point\b', r'\bCHECK ?POINT\b', r'\bCyberint\b', r'\bCYBERINT\b', r'\bOpen Garden\b', r'(?i)\bcheck ?point (software|harmony|quantum|infinity|exposure)',
-                    r'/Users/', r'C:\\Users\\', r'\b\d{2}_[A-Z]{4,}', r'OneDrive', r'SharePoint']
+                    r'/Users/', r'\b\d{2}_[A-Z]{4,}']
 
 
 # ---- a small JSON Schema checker (same subset and messages as App/scenario-validate.js) -----------------------------------

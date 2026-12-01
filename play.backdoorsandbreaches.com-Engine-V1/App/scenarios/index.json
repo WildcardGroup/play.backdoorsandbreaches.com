@@ -1,5 +1,332 @@
 {
   "schema_version": "0.2",
-  "count": 0,
-  "scenarios": []
+  "count": 6,
+  "scenarios": [
+    {
+      "id": "the-unwitting-pawn",
+      "version": "0.1",
+      "public_file": "the-unwitting-pawn.public.json",
+      "title": {
+        "en": "The Unwitting Pawn",
+        "nl": "De argeloze pion"
+      },
+      "teaser": {
+        "en": "Quarter-end in finance. Everyone is busy, everyone wants to help, and the supplier payment run leaves tomorrow at two.",
+        "nl": "Kwartaalafsluiting op financiën. Iedereen heeft het druk, iedereen wil helpen, en morgen om twee uur vertrekt de betalingsrun."
+      },
+      "cover": "covers/the-unwitting-pawn.webp",
+      "cover_alt": {
+        "en": "A finance office late in the evening: stacked folders, a laptop and a desk phone under a single lamp",
+        "nl": "Een boekhoudkantoor laat op de avond: stapels mappen, een laptop en een bureautelefoon onder één lamp"
+      },
+      "accent": "navy",
+      "order": 1,
+      "deck": "MegaWildcard",
+      "compatible_decks": [
+        "MegaWildcard"
+      ],
+      "languages": [
+        "en",
+        "nl"
+      ],
+      "subtitle": {
+        "en": "One helpful yes in closing week",
+        "nl": "Eén behulpzaam ja in de afsluitweek"
+      },
+      "duration_minutes": 90,
+      "difficulty": 3,
+      "tags": [
+        "insider-risk",
+        "vishing",
+        "compromised-insider",
+        "patch-exception",
+        "payment-fraud",
+        "wmi-persistence",
+        "reporting-culture"
+      ],
+      "players": {
+        "min": 4,
+        "max": 10
+      },
+      "audience": [
+        "soc",
+        "it-ops",
+        "management",
+        "legal-hr"
+      ],
+      "threat_actor": "compromised-insider",
+      "service_line": "insider-risk"
+    },
+    {
+      "id": "the-negligent-executive",
+      "version": "0.1",
+      "public_file": "the-negligent-executive.public.json",
+      "title": {
+        "en": "The Negligent Executive",
+        "nl": "De nonchalante CEO"
+      },
+      "teaser": {
+        "en": "The CEO was on a long-haul flight. His board pack was opened anyway, at three in the morning.",
+        "nl": "De CEO zat op een lange vlucht. Zijn raadsdossier werd toch geopend, om drie uur 's nachts."
+      },
+      "cover": "covers/the-negligent-executive.webp",
+      "cover_alt": {
+        "en": "An empty executive chair in a glass meeting room at night, a phone face down on the table",
+        "nl": "Een lege directiestoel in een glazen vergaderzaal 's nachts, met een gsm omgekeerd op tafel"
+      },
+      "accent": "navy",
+      "order": 2,
+      "deck": "MegaWildcard",
+      "compatible_decks": [
+        "MegaWildcard"
+      ],
+      "languages": [
+        "en",
+        "nl"
+      ],
+      "subtitle": {
+        "en": "One exception, signed at the top",
+        "nl": "Eén uitzondering, getekend aan de top"
+      },
+      "duration_minutes": 120,
+      "difficulty": 3,
+      "tags": [
+        "executive-risk",
+        "password-reuse",
+        "mfa-exception",
+        "kerberoasting",
+        "saas-c2",
+        "governance"
+      ],
+      "players": {
+        "min": 4,
+        "max": 10
+      },
+      "audience": [
+        "soc",
+        "it-ops",
+        "management",
+        "legal-hr"
+      ],
+      "threat_actor": "negligent-insider",
+      "service_line": "digital-guardian"
+    },
+    {
+      "id": "the-supply-chain-domino",
+      "version": "0.2",
+      "public_file": "the-supply-chain-domino.public.json",
+      "title": {
+        "en": "The Supply Chain Domino",
+        "nl": "Domino in de keten"
+      },
+      "teaser": {
+        "en": "Three weeks to the biggest competition in years. The studio works around the clock, and IT opens a weekly report that looks slightly off.",
+        "nl": "Drie weken tot de grootste wedstrijd in jaren. De studio werkt dag en nacht, en IT opent een weekrapport dat net niet klopt."
+      },
+      "cover": "covers/the-supply-chain-domino.webp",
+      "cover_alt": {
+        "en": "A row of falling dominoes across an architect's drawing table",
+        "nl": "Een rij vallende dominostenen over de tekentafel van een architect"
+      },
+      "accent": "teal",
+      "order": 3,
+      "deck": "MegaWildcard",
+      "compatible_decks": [
+        "MegaWildcard"
+      ],
+      "languages": [
+        "en",
+        "nl"
+      ],
+      "subtitle": {
+        "en": "A deadline, a frozen budget and a helpful outsider",
+        "nl": "Een deadline, een bevroren budget en een behulpzame buitenstaander"
+      },
+      "duration_minutes": 90,
+      "difficulty": 3,
+      "tags": [
+        "pirated-software",
+        "third-party",
+        "freelancers",
+        "lateral-movement",
+        "defense-evasion",
+        "trusted-site-exfil",
+        "client-confidentiality"
+      ],
+      "players": {
+        "min": 3,
+        "max": 8
+      },
+      "audience": [
+        "soc",
+        "it-ops",
+        "management"
+      ],
+      "threat_actor": "external-criminal",
+      "service_line": "dfir"
+    },
+    {
+      "id": "the-departing-data-thief",
+      "version": "1.0",
+      "public_file": "the-departing-data-thief.public.json",
+      "title": {
+        "en": "The Departing Data Thief",
+        "nl": "De datadief op de valreep"
+      },
+      "teaser": {
+        "en": "The cloud bill went up ninefold in one weekend. The platform team points at its migration. On Friday there is a farewell drink.",
+        "nl": "De cloudfactuur werd in één weekend negen keer zo hoog. Het platformteam wijst naar zijn migratie. Vrijdag is er een afscheidsdrink."
+      },
+      "cover": "covers/the-departing-data-thief.webp",
+      "cover_alt": {
+        "en": "An office desk with a half-packed cardboard box, a laptop still logged in and a farewell card",
+        "nl": "Een bureau met een half ingepakte kartonnen doos, een laptop die nog aangemeld is en een afscheidskaartje"
+      },
+      "accent": "navy",
+      "order": 4,
+      "deck": "MegaWildcard",
+      "compatible_decks": [
+        "MegaWildcard"
+      ],
+      "languages": [
+        "en",
+        "nl"
+      ],
+      "subtitle": {
+        "en": "Notice period, open doors",
+        "nl": "Opzegtermijn, open deuren"
+      },
+      "duration_minutes": 120,
+      "difficulty": 3,
+      "tags": [
+        "insider-risk",
+        "ip-theft",
+        "departing-employee",
+        "cloud-secrets",
+        "cloud-exfil",
+        "offboarding",
+        "hr-security-fusion"
+      ],
+      "players": {
+        "min": 4,
+        "max": 10
+      },
+      "audience": [
+        "soc",
+        "it-ops",
+        "legal-hr",
+        "management"
+      ],
+      "threat_actor": "malicious-insider",
+      "service_line": "insider-risk"
+    },
+    {
+      "id": "the-vendor-trojan-horse",
+      "version": "0.2",
+      "public_file": "the-vendor-trojan-horse.public.json",
+      "title": {
+        "en": "The Vendor Trojan Horse",
+        "nl": "Het Trojaanse paard van de leverancier"
+      },
+      "teaser": {
+        "en": "Your IT partner holds the keys to everything. The weekly report shows a Sunday night session nobody asked for.",
+        "nl": "Je IT-partner heeft de sleutels van alles. In het weekrapport staat een sessie op zondagnacht waar niemand om vroeg."
+      },
+      "cover": "covers/the-vendor-trojan-horse.webp",
+      "cover_alt": {
+        "en": "A wooden horse standing in a server room, a vendor badge hanging from its neck",
+        "nl": "Een houten paard in een serverruimte, met een leveranciersbadge rond de hals"
+      },
+      "accent": "navy",
+      "order": 5,
+      "deck": "MegaWildcard",
+      "compatible_decks": [
+        "MegaWildcard"
+      ],
+      "languages": [
+        "en",
+        "nl"
+      ],
+      "subtitle": {
+        "en": "Every login was authorised",
+        "nl": "Elke login was toegestaan"
+      },
+      "duration_minutes": 120,
+      "difficulty": 4,
+      "tags": [
+        "insider-risk",
+        "third-party",
+        "msp",
+        "trusted-external-entity",
+        "mfa-bypass",
+        "remote-access-tools",
+        "access-broker"
+      ],
+      "players": {
+        "min": 4,
+        "max": 10
+      },
+      "audience": [
+        "it-ops",
+        "soc",
+        "legal-hr",
+        "management"
+      ],
+      "threat_actor": "third-party",
+      "service_line": "insider-risk"
+    },
+    {
+      "id": "the-industrial-exposure",
+      "version": "0.2",
+      "public_file": "the-industrial-exposure.public.json",
+      "title": {
+        "en": "The Industrial Exposure",
+        "nl": "De blootgestelde fabriek"
+      },
+      "teaser": {
+        "en": "Three weeks of porous castings and an angry customer. Quality calls it process drift. Is it?",
+        "nl": "Drie weken poreuze gietstukken en een boze klant. De kwaliteitsdienst spreekt van procesdrift. Klopt dat?"
+      },
+      "cover": "covers/the-industrial-exposure.webp",
+      "cover_alt": {
+        "en": "A die-casting line in a dim factory hall, with a crate of rejected castings in the foreground",
+        "nl": "Een gietlijn in een schemerige fabriekshal, met een bak afgekeurde gietstukken op de voorgrond"
+      },
+      "accent": "navy",
+      "order": 6,
+      "deck": "MegaWildcard",
+      "compatible_decks": [
+        "MegaWildcard"
+      ],
+      "languages": [
+        "en",
+        "nl"
+      ],
+      "subtitle": {
+        "en": "Scrap is climbing on line 3",
+        "nl": "De uitval op lijn 3 klimt"
+      },
+      "duration_minutes": 120,
+      "difficulty": 4,
+      "tags": [
+        "ot-ics",
+        "vendor-remote-access",
+        "risk-acceptance",
+        "segmentation",
+        "firmware",
+        "manufacturing"
+      ],
+      "players": {
+        "min": 4,
+        "max": 10
+      },
+      "audience": [
+        "it-ops",
+        "soc",
+        "management"
+      ],
+      "threat_actor": "state-sponsored",
+      "service_line": "readiness-resilience"
+    }
+  ]
 }

@@ -1,0 +1,312 @@
+{
+  "schema_version": "0.2",
+  "format": "bnb-scenario-public",
+  "id": "the-supply-chain-domino",
+  "version": "0.2",
+  "meta": {
+    "title": {
+      "en": "The Supply Chain Domino",
+      "nl": "Domino in de keten"
+    },
+    "subtitle": {
+      "en": "A deadline, a frozen budget and a helpful outsider",
+      "nl": "Een deadline, een bevroren budget en een behulpzame buitenstaander"
+    },
+    "deck": "MegaWildcard",
+    "languages": [
+      "en",
+      "nl"
+    ],
+    "authors": [
+      "Wildcard Group"
+    ],
+    "updated": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0",
+    "tags": [
+      "pirated-software",
+      "third-party",
+      "freelancers",
+      "lateral-movement",
+      "defense-evasion",
+      "trusted-site-exfil",
+      "client-confidentiality"
+    ],
+    "service_line": "dfir",
+    "threat_actor": "external-criminal",
+    "difficulty": 3,
+    "duration_minutes": 90,
+    "players": {
+      "min": 3,
+      "max": 8
+    },
+    "audience": [
+      "soc",
+      "it-ops",
+      "management"
+    ],
+    "sector": [
+      "architecture",
+      "engineering"
+    ],
+    "exercise_objectives": [
+      {
+        "en": "Trace a compromise back to its real entry point, even when that entry point lies outside your own walls",
+        "nl": "Een compromittering terugleiden naar het echte toegangspunt, ook als dat buiten je eigen muren ligt"
+      },
+      {
+        "en": "Tell normal IT administration apart from an attacker who behaves exactly like IT",
+        "nl": "Gewoon IT-beheer onderscheiden van een aanvaller die zich precies als IT gedraagt"
+      },
+      {
+        "en": "Map the attacker's foothold on every host before cleaning up, and decide when to tell a client whose confidential plans may have left the building",
+        "nl": "De voet aan de grond van de aanvaller op elk toestel in kaart brengen vóór het opkuisen, en beslissen wanneer je een klant verwittigt van wie vertrouwelijke plannen misschien buiten zijn"
+      }
+    ],
+    "frameworks": [
+      {
+        "id": "mitre",
+        "ref": "T1204.002",
+        "label": {
+          "en": "User Execution: Malicious File",
+          "nl": "Uitvoering door de gebruiker: kwaadaardig bestand"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1021.002",
+        "label": {
+          "en": "Remote Services: SMB/Windows Admin Shares",
+          "nl": "Diensten op afstand: SMB/Windows-adminshares"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1569.002",
+        "label": {
+          "en": "System Services: Service Execution",
+          "nl": "Systeemdiensten: uitvoering via een service"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1562.001",
+        "label": {
+          "en": "Impair Defenses: Disable or Modify Tools",
+          "nl": "Verdediging verzwakken: tools uitschakelen of aanpassen"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1053.005",
+        "label": {
+          "en": "Scheduled Task/Job: Scheduled Task",
+          "nl": "Geplande taak"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1567",
+        "label": {
+          "en": "Exfiltration Over Web Service",
+          "nl": "Exfiltratie via een webdienst"
+        }
+      },
+      {
+        "id": "nis2",
+        "ref": "art. 21.2(d)",
+        "label": {
+          "en": "Supply chain security",
+          "nl": "Beveiliging van de toeleveringsketen"
+        }
+      },
+      {
+        "id": "nis2",
+        "ref": "art. 21.2(i)",
+        "label": {
+          "en": "Human resources security, access control and asset management",
+          "nl": "Personeelsbeveiliging, toegangsbeleid en beheer van activa"
+        }
+      }
+    ],
+    "compatible_decks": [
+      "MegaWildcard"
+    ]
+  },
+  "presentation": {
+    "teaser": {
+      "en": "Three weeks to the biggest competition in years. The studio works around the clock, and IT opens a weekly report that looks slightly off.",
+      "nl": "Drie weken tot de grootste wedstrijd in jaren. De studio werkt dag en nacht, en IT opent een weekrapport dat net niet klopt."
+    },
+    "cover": "covers/the-supply-chain-domino.webp",
+    "cover_alt": {
+      "en": "A row of falling dominoes across an architect's drawing table",
+      "nl": "Een rij vallende dominostenen over de tekentafel van een architect"
+    },
+    "accent": "teal",
+    "order": 3
+  },
+  "scene": {
+    "lead_in": {
+      "en": "Monday, 08:05. Three weeks to the deadline of the biggest design competition the firm has entered in years. The studio floor smells of coffee and plotter ink, and half the designers worked through the weekend. In the IT corner, someone opens the weekly reports.",
+      "nl": "Maandag, 08:05. Nog drie weken tot de deadline van de grootste ontwerpwedstrijd in jaren. Op de studiovloer ruikt het naar koffie en plotterinkt, en de helft van de ontwerpers heeft het weekend doorgewerkt. In de IT-hoek opent iemand de wekelijkse rapporten."
+    },
+    "organisation": {
+      "name": "Ardenwolde Architects & Engineers (fictitious)",
+      "profile": {
+        "en": "Architecture and engineering firm, 240 staff in two offices. Designs hospitals, schools and public buildings, including a courthouse renovation with floor plans of secure areas. Works with a pool of freelance visualisers and structural engineers who get access to the project shares.",
+        "nl": "Architecten- en ingenieursbureau, 240 medewerkers in twee kantoren. Ontwerpt ziekenhuizen, scholen en openbare gebouwen, waaronder de renovatie van een gerechtsgebouw met plannen van beveiligde zones. Werkt met een pool van freelance visualisatoren en stabiliteitsingenieurs die toegang krijgen tot de projectshares."
+      },
+      "environment": {
+        "en": "On-prem Active Directory, two file servers (FS01 projects archive, FS02 live projects), Windows workstations with built-in antivirus reporting to a central console, EDR only on the servers. A SIEM fed by the domain controllers, the servers and the web proxy. A firewall and web proxy that inspect most outbound traffic. No network sensor, no behaviour analytics.",
+        "nl": "Active Directory on-prem, twee fileservers (FS01 projectarchief, FS02 lopende projecten), Windows-werkposten met ingebouwde antivirus die rapporteert aan een centrale console, EDR alleen op de servers. Een SIEM die gevoed wordt door de domeincontrollers, de servers en de webproxy. Een firewall en webproxy die het meeste uitgaande verkeer inspecteren. Geen netwerksensor, geen gedragsanalyse."
+      },
+      "constraints": {
+        "en": "Software licences were frozen in Q3 to save cost. IT is three people; one of them is the security officer part-time. Freelancers get write access to the project shares so they can drop renders and tools for the team.",
+        "nl": "De softwarelicenties zijn in Q3 bevroren om kosten te besparen. IT telt drie mensen; één van hen is deeltijds security officer. Freelancers krijgen schrijfrechten op de projectshares, zodat ze renders en tools voor het team kunnen neerzetten."
+      }
+    },
+    "roles": [
+      {
+        "role": {
+          "en": "IT security officer (on duty)",
+          "nl": "IT-security officer (van dienst)"
+        },
+        "joins_at": "start"
+      },
+      {
+        "role": {
+          "en": "IT operations lead",
+          "nl": "Verantwoordelijke IT-operations"
+        },
+        "knows": {
+          "en": "That IT pushes driver updates every week with PsExec from the jump host IT-JMP01, using the deployment account svc_deploy, which is local admin on every workstation and both file servers.",
+          "nl": "Dat IT elke week driverupdates uitrolt met PsExec vanaf de jumphost IT-JMP01, met het uitrolaccount svc_deploy, dat lokale admin is op elke werkpost en op beide fileservers."
+        },
+        "joins_at": "on_request"
+      },
+      {
+        "role": {
+          "en": "Project director, hospital competition",
+          "nl": "Projectdirecteur, ziekenhuiswedstrijd"
+        },
+        "knows": {
+          "en": "That a freelancer helped the team out with software when the licence request was refused, and which freelancer it was.",
+          "nl": "Dat een freelancer het team uit de nood hielp met software toen de licentieaanvraag geweigerd werd, en welke freelancer dat was."
+        },
+        "joins_at": "roll:4"
+      },
+      {
+        "role": {
+          "en": "Managing partner",
+          "nl": "Managing partner"
+        },
+        "joins_at": "on_request"
+      },
+      {
+        "role": {
+          "en": "Data protection officer",
+          "nl": "Functionaris voor gegevensbescherming (DPO)"
+        },
+        "joins_at": "on_request"
+      }
+    ],
+    "stakeholders": [
+      {
+        "role": {
+          "en": "Client: regional buildings agency (courthouse renovation)",
+          "nl": "Klant: regionaal gebouwenagentschap (renovatie gerechtsgebouw)"
+        },
+        "why": {
+          "en": "Its floor plans of secure areas sit on FS02 under a confidentiality clause.",
+          "nl": "Zijn plannen van beveiligde zones staan op FS02, onder een vertrouwelijkheidsclausule."
+        }
+      },
+      {
+        "role": {
+          "en": "Freelance visualisation studio (one person)",
+          "nl": "Freelance visualisatiestudio (eenmanszaak)"
+        },
+        "why": {
+          "en": "Works on the hospital project and for several other firms.",
+          "nl": "Werkt mee aan het ziekenhuisproject en voor verschillende andere bureaus."
+        }
+      }
+    ],
+    "starting_situation": {
+      "en": "The weekly server report lands at 08:10. FS02, the live projects file server, used eight percent more of its system drive over the weekend and now sits at 89%, one point below the alert threshold. Its nightly backup ran almost twice as long as usual. Nobody in IT changed anything on FS02 last week.",
+      "nl": "Om 08:10 komt het wekelijkse serverrapport binnen. FS02, de fileserver met de lopende projecten, heeft dit weekend acht procent meer van zijn systeemschijf gebruikt en zit nu op 89%, één punt onder de alarmdrempel. De nachtelijke back-up duurde bijna dubbel zo lang als normaal. Niemand van IT heeft vorige week iets aan FS02 veranderd."
+    },
+    "known_at_start": [
+      {
+        "en": "Several designers worked from the office on Saturday and Sunday.",
+        "nl": "Verschillende ontwerpers hebben zaterdag en zondag op kantoor gewerkt."
+      },
+      {
+        "en": "The BIM render node runs heavy jobs every weekend in the run-up to a deadline.",
+        "nl": "De BIM-renderserver draait in aanloop naar een deadline elk weekend zware jobs."
+      }
+    ],
+    "rules_note": {
+      "en": "Standard B&B rules: 10 turns, +3 on established procedures.",
+      "nl": "Standaardregels van B&B: 10 beurten, +3 op gevestigde procedures."
+    }
+  },
+  "selection": {
+    "initial": {
+      "ref": "decks/Huntress/BNB_HUNTRESS_EXPANSION_4.png",
+      "name": "Embedded Remote Access Trojan (RAT)"
+    },
+    "pivot": {
+      "ref": "decks/RedCanary/REDCANARY__13.png",
+      "name": "PsExec Abuse"
+    },
+    "c2": {
+      "ref": "decks/Trimarc/TRIMARC_19.png",
+      "name": "Living Off Trusted Sites (LOTS)"
+    },
+    "persist": {
+      "ref": "decks/Huntress/BNB_HUNTRESS_EXPANSION_9.png",
+      "name": "Hiding in Plain Sight"
+    },
+    "established": [
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_34.png",
+        "name": "Security Information and Event Management (SIEM) Log Analysis"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_45.png",
+        "name": "Permissions Audit"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_41.png",
+        "name": "Isolation"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_42.png",
+        "name": "Crisis Management"
+      }
+    ],
+    "excluded": [
+      {
+        "card": {
+          "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_36.png",
+          "name": "Network Threat Hunting"
+        },
+        "why": {
+          "en": "No network sensor; the only network data are firewall and proxy logs.",
+          "nl": "Geen netwerksensor; de enige netwerkdata zijn firewall- en proxylogs."
+        }
+      },
+      {
+        "card": {
+          "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_39.png",
+          "name": "User and Entity Behavior Analytics (UEBA)"
+        },
+        "why": {
+          "en": "No behaviour analytics capability.",
+          "nl": "Geen gedragsanalyse."
+        }
+      }
+    ]
+  }
+}

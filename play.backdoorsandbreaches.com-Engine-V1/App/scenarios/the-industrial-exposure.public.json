@@ -1,0 +1,341 @@
+{
+  "schema_version": "0.2",
+  "format": "bnb-scenario-public",
+  "id": "the-industrial-exposure",
+  "version": "0.2",
+  "meta": {
+    "title": {
+      "en": "The Industrial Exposure",
+      "nl": "De blootgestelde fabriek"
+    },
+    "subtitle": {
+      "en": "Scrap is climbing on line 3",
+      "nl": "De uitval op lijn 3 klimt"
+    },
+    "deck": "MegaWildcard",
+    "languages": [
+      "en",
+      "nl"
+    ],
+    "authors": [
+      "Wildcard Group"
+    ],
+    "updated": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0",
+    "tags": [
+      "ot-ics",
+      "vendor-remote-access",
+      "risk-acceptance",
+      "segmentation",
+      "firmware",
+      "manufacturing"
+    ],
+    "service_line": "readiness-resilience",
+    "threat_actor": "state-sponsored",
+    "difficulty": 4,
+    "duration_minutes": 120,
+    "players": {
+      "min": 4,
+      "max": 10
+    },
+    "audience": [
+      "it-ops",
+      "soc",
+      "management"
+    ],
+    "sector": [
+      "manufacturing"
+    ],
+    "exercise_objectives": [
+      {
+        "en": "Recognise when a quality problem on the shop floor is in fact a security incident, and who gets to call it",
+        "nl": "Herkennen wanneer een kwaliteitsprobleem op de werkvloer eigenlijk een beveiligingsincident is, en wie dat mag beslissen"
+      },
+      {
+        "en": "Test how vendor remote access is governed: who owns it, who patches it, who watches it",
+        "nl": "Toetsen hoe de toegang op afstand van leveranciers geregeld is: wie is eigenaar, wie patcht, wie kijkt mee"
+      },
+      {
+        "en": "Decide under production pressure when a line may restart, and what must be true before it does",
+        "nl": "Onder productiedruk beslissen wanneer een lijn opnieuw mag draaien, en wat daarvoor eerst moet kloppen"
+      },
+      {
+        "en": "Challenge a past risk acceptance with what the team now knows",
+        "nl": "Een vroegere risicoaanvaarding opnieuw bekijken met wat het team nu weet"
+      }
+    ],
+    "frameworks": [
+      {
+        "id": "mitre-ics",
+        "ref": "T0883",
+        "label": {
+          "en": "Internet Accessible Device"
+        }
+      },
+      {
+        "id": "mitre-ics",
+        "ref": "T0855",
+        "label": {
+          "en": "Unauthorized Command Message"
+        }
+      },
+      {
+        "id": "mitre-ics",
+        "ref": "T0836",
+        "label": {
+          "en": "Modify Parameter"
+        }
+      },
+      {
+        "id": "mitre-ics",
+        "ref": "T0839",
+        "label": {
+          "en": "Module Firmware"
+        }
+      },
+      {
+        "id": "iec-62443",
+        "ref": "3-3 SR 5.1",
+        "label": {
+          "en": "Network segmentation"
+        }
+      },
+      {
+        "id": "iec-62443",
+        "ref": "3-3 SR 3.4",
+        "label": {
+          "en": "Software and information integrity"
+        }
+      },
+      {
+        "id": "nis2",
+        "ref": "art. 21.2(d)",
+        "label": {
+          "en": "Supply chain security"
+        }
+      },
+      {
+        "id": "nis2",
+        "ref": "art. 21.2(e)",
+        "label": {
+          "en": "Vulnerability handling and disclosure"
+        }
+      }
+    ],
+    "compatible_decks": [
+      "MegaWildcard"
+    ]
+  },
+  "presentation": {
+    "teaser": {
+      "en": "Three weeks of porous castings and an angry customer. Quality calls it process drift. Is it?",
+      "nl": "Drie weken poreuze gietstukken en een boze klant. De kwaliteitsdienst spreekt van procesdrift. Klopt dat?"
+    },
+    "cover": "covers/the-industrial-exposure.webp",
+    "cover_alt": {
+      "en": "A die-casting line in a dim factory hall, with a crate of rejected castings in the foreground",
+      "nl": "Een gietlijn in een schemerige fabriekshal, met een bak afgekeurde gietstukken op de voorgrond"
+    },
+    "accent": "navy",
+    "order": 6
+  },
+  "scene": {
+    "lead_in": {
+      "en": "Monday, 07:10. The early shift at the foundry has just changed over. The quality manager still has his coat on: on his desk is a rejection notice from the largest customer, and on his screen the scrap curve of line 3, which has been climbing for three weeks. Nobody in the meeting room says the word 'cyber'. Not yet.",
+      "nl": "Maandag, 07:10. De vroege ploeg in de gieterij is net gewisseld. De kwaliteitsverantwoordelijke heeft zijn jas nog aan: op zijn bureau ligt een afkeuring van de grootste klant, op zijn scherm de uitvalcurve van lijn 3, die al drie weken klimt. Niemand in de vergaderzaal zegt het woord 'cyber'. Nog niet."
+    },
+    "organisation": {
+      "name": "Durmeland Precision Castings (fictitious)",
+      "profile": {
+        "en": "Aluminium die-casting plant, 380 staff, two sites in Flanders, supplies structural parts to the automotive and rail sectors. Four casting lines run 24/5; line 3 makes the highest-margin parts.",
+        "nl": "Aluminiumgieterij (hogedrukgieten), 380 medewerkers, twee vestigingen in Vlaanderen, levert structurele onderdelen aan de automobiel- en de spoorsector. Vier gietlijnen draaien 24/5; lijn 3 maakt de onderdelen met de hoogste marge."
+      },
+      "environment": {
+        "en": "Corporate IT on Microsoft 365, with an MDR service on laptops and servers and a SIEM that also collects the Windows logs of the OT engineering workstations and the DMZ servers. The OT network has three engineering workstations (EWS), about 40 PLCs, a historian and an HMI per line. Between IT and OT sits a DMZ with a transfer server for recipes and production reports. Outside parties reach the plant in three ways: the furnace supplier and the PLC integrator through a remote-access appliance, the X-ray inspection vendor on site every quarter with its own laptop, and the alloy supplier by e-mail only.",
+        "nl": "Kantoor-IT op Microsoft 365, met een MDR-dienst op laptops en servers en een SIEM die ook de Windows-logs van de OT-engineeringwerkposten en de DMZ-servers binnenkrijgt. Het OT-netwerk telt drie engineeringwerkposten (EWS), een veertigtal PLC's, een historian en per lijn een HMI. Tussen IT en OT zit een DMZ met een transferserver voor recepten en productierapporten. Externe partijen komen op drie manieren binnen: de ovenleverancier en de PLC-integrator via een toestel voor toegang op afstand, de leverancier van de X-straalkeuring elk kwartaal ter plaatse met een eigen laptop, en de legeringsleverancier alleen via mail."
+      },
+      "constraints": {
+        "en": "Every OT change needs a management-of-change (MOC) ticket signed by the plant manager. Vendor maintenance windows are fixed by contract: Tuesday 09:00-12:00. A day without line 3 costs about 38,000 euro. The integrator designed the OT network; the plant has no OT security staff of its own.",
+        "nl": "Elke OT-wijziging vraagt een management-of-change-ticket (MOC) met de handtekening van de plantmanager. De onderhoudsvensters van de leveranciers liggen contractueel vast: dinsdag van 9 tot 12 uur. Een dag zonder lijn 3 kost ongeveer 38.000 euro. De integrator ontwierp het OT-netwerk; de fabriek heeft zelf geen OT-beveiligingsmensen."
+      }
+    },
+    "roles": [
+      {
+        "role": {
+          "en": "IT security lead",
+          "nl": "Verantwoordelijke IT-beveiliging"
+        },
+        "joins_at": "start"
+      },
+      {
+        "role": {
+          "en": "OT / automation engineer",
+          "nl": "OT- en automatiseringsingenieur"
+        },
+        "knows": {
+          "en": "Which EWS talks to which PLC, and that three of the integrator's engineers share one service account.",
+          "nl": "Welke EWS met welke PLC praat, en dat drie ingenieurs van de integrator één serviceaccount delen."
+        },
+        "joins_at": "start"
+      },
+      {
+        "role": {
+          "en": "Quality manager",
+          "nl": "Kwaliteitsverantwoordelijke"
+        },
+        "knows": {
+          "en": "The scrap figures per shift and the customer's 48-hour deadline for a root-cause report.",
+          "nl": "De uitvalcijfers per ploeg en de deadline van de klant: binnen 48 uur een rapport over de grondoorzaak."
+        },
+        "joins_at": "start"
+      },
+      {
+        "role": {
+          "en": "Plant manager",
+          "nl": "Plantmanager"
+        },
+        "plays": {
+          "en": "Signs every OT change and decides whether line 3 runs.",
+          "nl": "Tekent elke OT-wijziging en beslist of lijn 3 draait."
+        },
+        "joins_at": "roll:3"
+      },
+      {
+        "role": {
+          "en": "Integrator's account manager",
+          "nl": "Accountmanager van de integrator"
+        },
+        "joins_at": "on_request"
+      },
+      {
+        "role": {
+          "en": "CEO",
+          "nl": "CEO"
+        },
+        "joins_at": "on_request"
+      }
+    ],
+    "stakeholders": [
+      {
+        "role": {
+          "en": "Automotive customer",
+          "nl": "Klant uit de automobielsector"
+        },
+        "why": {
+          "en": "Wants a root-cause report within 48 hours and may block deliveries.",
+          "nl": "Wil binnen 48 uur een rapport over de grondoorzaak en kan de leveringen blokkeren."
+        }
+      },
+      {
+        "role": {
+          "en": "National CSIRT",
+          "nl": "Nationaal CSIRT"
+        },
+        "why": {
+          "en": "Durmeland is an important entity under NIS2; a significant incident starts a 24-hour clock for the early warning.",
+          "nl": "Durmeland is een belangrijke entiteit onder NIS2; bij een significant incident loopt een klok van 24 uur voor de vroege waarschuwing."
+        }
+      },
+      {
+        "role": {
+          "en": "Insurer",
+          "nl": "Verzekeraar"
+        },
+        "why": {
+          "en": "The cyber policy requires notice before any external responder is engaged.",
+          "nl": "De cyberpolis vraagt een melding voordat er een externe responder ingeschakeld wordt."
+        }
+      }
+    ],
+    "starting_situation": {
+      "en": "A quality ticket, priority high: scrap on line 3 rose from 2% to 9% in three weeks, mostly porosity. The customer rejected batch 4471 on Friday. The process engineers checked the moulds and the alloy and found nothing. The quality manager asks IT 'whether something could have changed in the systems'.",
+      "nl": "Een kwaliteitsticket, prioriteit hoog: de uitval op lijn 3 steeg in drie weken van 2% naar 9%, vooral porositeit. De klant keurde vrijdag lot 4471 af. De procesingenieurs controleerden de matrijzen en de legering en vonden niets. De kwaliteitsverantwoordelijke vraagt aan IT 'of er in de systemen iets veranderd kan zijn'."
+    },
+    "known_at_start": [
+      {
+        "en": "No security alert has fired in the last month, on IT or on OT.",
+        "nl": "De voorbije maand ging er op IT noch op OT een beveiligingsalert af."
+      },
+      {
+        "en": "The last approved change on line 3 dates from six weeks ago (a new die insert).",
+        "nl": "De laatste goedgekeurde wijziging op lijn 3 dateert van zes weken geleden (een nieuw matrijsinzetstuk)."
+      },
+      {
+        "en": "The plant's own X-ray inspection passed the parts the customer rejected.",
+        "nl": "De eigen X-straalkeuring liet de stukken door die de klant afkeurde."
+      }
+    ],
+    "rules_note": {
+      "en": "Standard B&B rules: 10 turns, +3 on established procedures.",
+      "nl": "Standaardregels van B&B: 10 beurten, +3 op de gevestigde procedures."
+    }
+  },
+  "selection": {
+    "initial": {
+      "ref": "decks/ICS-OT/BNB_CARDS_ICS_DRAGOS_1.png",
+      "name": "Vendor Portal"
+    },
+    "pivot": {
+      "ref": "decks/ICS-OT/BNB_CARDS_ICS_DRAGOS_10.png",
+      "name": "EWS Issues Rogue Command"
+    },
+    "c2": {
+      "ref": "decks/ICS-OT/BNB_CARDS_ICS_DRAGOS_27.png",
+      "name": "Bridged System"
+    },
+    "persist": {
+      "ref": "decks/ICS-OT/BNB_CARDS_ICS_DRAGOS_22.png",
+      "name": "Malicious Firmware"
+    },
+    "established": [
+      {
+        "ref": "decks/ICS-OT/BNB_CARDS_ICS_DRAGOS_37.png",
+        "name": "Security Information and Event Management (SIEM) Log Analysis"
+      },
+      {
+        "ref": "decks/ICS-OT/BNB_CARDS_ICS_DRAGOS_38.png",
+        "name": "Firewall Log Review"
+      },
+      {
+        "ref": "decks/ICS-OT/BNB_CARDS_ICS_DRAGOS_42.png",
+        "name": "Endpoint Analysis"
+      },
+      {
+        "ref": "decks/ICS-OT/BNB_CARDS_ICS_DRAGOS_40.png",
+        "name": "Employee Interviews"
+      }
+    ],
+    "excluded": [
+      {
+        "card": {
+          "ref": "decks/ICS-OT/BNB_CARDS_ICS_DRAGOS_33.png",
+          "name": "Protocol Analysis"
+        },
+        "why": {
+          "en": "There is no mirror port or tap on the OT core switch and no tool that reads the line's industrial protocols; the switch configuration sits with the integrator.",
+          "nl": "Er is geen mirrorpoort of tap op de OT-coreswitch en geen tool die de industriële protocollen van de lijn leest; de configuratie van de switch ligt bij de integrator."
+        }
+      },
+      {
+        "card": {
+          "ref": "decks/ICS-OT/BNB_CARDS_ICS_DRAGOS_34.png",
+          "name": "Cyber Deception"
+        },
+        "why": {
+          "en": "No decoys or honeypots exist anywhere in the plant.",
+          "nl": "Nergens in de fabriek staan lokaasystemen of honeypots."
+        }
+      },
+      {
+        "card": {
+          "ref": "decks/ICS-OT/BNB_CARDS_ICS_DRAGOS_41.png",
+          "name": "User and Entity Behavior Analytics (UEBA)"
+        },
+        "why": {
+          "en": "No behaviour analytics on OT accounts; the shared integrator account would defeat it anyway.",
+          "nl": "Geen gedragsanalyse op OT-accounts; het gedeelde account van de integrator zou die toch onbruikbaar maken."
+        }
+      }
+    ]
+  }
+}

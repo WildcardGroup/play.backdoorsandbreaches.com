@@ -1,0 +1,405 @@
+{
+  "schema_version": "0.2",
+  "format": "bnb-scenario-public",
+  "id": "the-vendor-trojan-horse",
+  "version": "0.2",
+  "meta": {
+    "title": {
+      "en": "The Vendor Trojan Horse",
+      "nl": "Het Trojaanse paard van de leverancier"
+    },
+    "subtitle": {
+      "en": "Every login was authorised",
+      "nl": "Elke login was toegestaan"
+    },
+    "deck": "MegaWildcard",
+    "languages": [
+      "en",
+      "nl"
+    ],
+    "authors": [
+      "Wildcard Group"
+    ],
+    "updated": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0",
+    "tags": [
+      "insider-risk",
+      "third-party",
+      "msp",
+      "trusted-external-entity",
+      "mfa-bypass",
+      "remote-access-tools",
+      "access-broker"
+    ],
+    "service_line": "insider-risk",
+    "threat_actor": "third-party",
+    "difficulty": 4,
+    "duration_minutes": 120,
+    "players": {
+      "min": 4,
+      "max": 10
+    },
+    "audience": [
+      "it-ops",
+      "soc",
+      "legal-hr",
+      "management"
+    ],
+    "sector": [
+      "retail",
+      "e-commerce"
+    ],
+    "exercise_objectives": [
+      {
+        "en": "Treat a trusted vendor as part of the insider-risk scope, not as a given",
+        "nl": "Een vertrouwde leverancier binnen de scope van insider risk brengen, niet als vanzelfsprekend aannemen"
+      },
+      {
+        "en": "Decide how and when to involve the vendor when the vendor may be the problem",
+        "nl": "Beslissen hoe en wanneer je de leverancier betrekt als de leverancier zelf het probleem kan zijn"
+      },
+      {
+        "en": "Test whether all vendor access can be revoked within one hour, including app passwords and agents",
+        "nl": "Testen of alle toegang van de leverancier binnen het uur in te trekken is, ook app-wachtwoorden en agents"
+      }
+    ],
+    "frameworks": [
+      {
+        "id": "cert-profile",
+        "ref": "IT Sabotage / Theft of IP - Trusted External Entity (TEE)",
+        "label": {
+          "en": "Insider working for a contractor with privileged access",
+          "nl": "Insider die voor een leverancier met beheerrechten werkt"
+        }
+      },
+      {
+        "id": "insa-roadmap",
+        "ref": "#4",
+        "label": {
+          "en": "Risk management",
+          "nl": "Risicobeheer"
+        }
+      },
+      {
+        "id": "insa-roadmap",
+        "ref": "#6",
+        "label": {
+          "en": "Governance structure and policy",
+          "nl": "Governance en beleid"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 6",
+        "label": {
+          "en": "Include insiders and trusted external entities in enterprise risk assessments",
+          "nl": "Insiders en vertrouwde externe partijen meenemen in de risicoanalyse"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 3",
+        "label": {
+          "en": "Document and enforce administrative controls",
+          "nl": "Administratieve maatregelen vastleggen en afdwingen"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 4",
+        "label": {
+          "en": "Monitor and respond to suspicious behaviour, from hiring onwards",
+          "nl": "Verdacht gedrag opvolgen en erop reageren, vanaf de aanwerving"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 1",
+        "label": {
+          "en": "Know and protect critical assets",
+          "nl": "Kritieke middelen kennen en beschermen"
+        }
+      },
+      {
+        "id": "ccdcoe",
+        "ref": "Service",
+        "label": {
+          "en": "Vendor account anomalies, out-of-scope access",
+          "nl": "Afwijkingen op leveranciersaccounts, toegang buiten de scope"
+        }
+      },
+      {
+        "id": "ccdcoe",
+        "ref": "Computer Networks",
+        "label": {
+          "en": "Connections from vendor ranges outside contracted hours",
+          "nl": "Verbindingen van de leverancier buiten de afgesproken uren"
+        }
+      },
+      {
+        "id": "ccdcoe",
+        "ref": "Background",
+        "label": {
+          "en": "Screening gaps at the contractor",
+          "nl": "Gaten in de screening bij de leverancier"
+        }
+      },
+      {
+        "id": "ccdcoe",
+        "ref": "Behavioural",
+        "label": {
+          "en": "Pushing for extra access, personal equipment on site",
+          "nl": "Aandringen op extra toegang, eigen toestellen ter plaatse"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1199",
+        "label": {
+          "en": "Trusted Relationship",
+          "nl": "Vertrouwensrelatie"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1078",
+        "label": {
+          "en": "Valid Accounts",
+          "nl": "Geldige accounts"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1552",
+        "label": {
+          "en": "Unsecured Credentials",
+          "nl": "Onbeveiligde inloggegevens"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1098",
+        "label": {
+          "en": "Account Manipulation",
+          "nl": "Manipulatie van accounts"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1219",
+        "label": {
+          "en": "Remote Access Software",
+          "nl": "Software voor toegang op afstand"
+        }
+      },
+      {
+        "id": "nis2",
+        "ref": "art. 21.2(d)",
+        "label": {
+          "en": "Supply chain security",
+          "nl": "Beveiliging van de toeleveringsketen"
+        }
+      },
+      {
+        "id": "nis2",
+        "ref": "art. 21.2(i)",
+        "label": {
+          "en": "Human resources security and access control",
+          "nl": "Personeelsbeveiliging en toegangsbeheer"
+        }
+      },
+      {
+        "id": "nis2",
+        "ref": "art. 21.2(j)",
+        "label": {
+          "en": "Multi-factor authentication",
+          "nl": "Meervoudige authenticatie"
+        }
+      }
+    ],
+    "compatible_decks": [
+      "MegaWildcard"
+    ]
+  },
+  "presentation": {
+    "teaser": {
+      "en": "Your IT partner holds the keys to everything. The weekly report shows a Sunday night session nobody asked for.",
+      "nl": "Je IT-partner heeft de sleutels van alles. In het weekrapport staat een sessie op zondagnacht waar niemand om vroeg."
+    },
+    "cover": "covers/the-vendor-trojan-horse.webp",
+    "cover_alt": {
+      "en": "A wooden horse standing in a server room, a vendor badge hanging from its neck",
+      "nl": "Een houten paard in een serverruimte, met een leveranciersbadge rond de hals"
+    },
+    "accent": "navy",
+    "order": 5
+  },
+  "scene": {
+    "lead_in": {
+      "en": "Monday, 08:20. Brightwater has three people in IT and one partner who does the rest. For four years Quillmere has patched the servers, run the firewall and watched the logs, and nobody has ever had a reason to complain. The IT coordinator opens the weekly report with her first coffee, as she does every Monday.",
+      "nl": "Maandag, 08:20. Brightwater heeft drie mensen in IT en één partner die de rest doet. Al vier jaar patcht Quillmere de servers, beheert het de firewall en kijkt het naar de logs, en niemand heeft ooit reden tot klagen gehad. De IT-coördinator opent het weekrapport bij haar eerste koffie, zoals elke maandag."
+    },
+    "organisation": {
+      "name": "Brightwater Home & Garden (fictitious)",
+      "profile": {
+        "en": "Home and garden retailer, 620 staff, 38 stores in Belgium and the Netherlands, a webshop that brings in a third of revenue. IT is three people in-house; infrastructure, identity, firewall, endpoint security and log monitoring are outsourced to Quillmere Managed IT (fictitious)."
+      },
+      "environment": {
+        "en": "Microsoft 365 with Entra ID. MFA was switched on per user in 2021 and never moved to conditional access, because the scan-to-mail printers and an old ERP connector only sign in the old way. The Entra sign-in and audit logs sit in Brightwater's own tenant; the IT coordinator reads them herself. Windows file and database servers on-prem. The webshop runs in a separate Azure subscription (three Linux app servers and a payment function) built and run by an e-commerce agency, not by Quillmere. Quillmere has a standing site-to-site VPN, two shared admin accounts (svc-quill-adm, svc-quill-bkp, both Global Administrator) and a remote management agent on every server and laptop. Quillmere also operates the SIEM; Brightwater has read-only access to its console."
+      },
+      "constraints": {
+        "en": "Maintenance window in the contract: Thursday 20:00-23:00. The contract has no right-to-audit clause and says nothing about screening of Quillmere staff. Quillmere keeps the logs for 30 days. svc-quill-adm is shared by six Quillmere engineers. The incident-response retainer is with Quillmere itself."
+      }
+    },
+    "roles": [
+      {
+        "role": {
+          "en": "IT coordinator (Brightwater)"
+        },
+        "knows": {
+          "en": "The Quillmere contract by heart, the maintenance window, and which Quillmere technicians come on site."
+        },
+        "joins_at": "start"
+      },
+      {
+        "role": {
+          "en": "Quillmere service manager (played by the Incident Master)"
+        },
+        "plays": {
+          "en": "Friendly, reassuring, protective of his team. Answers what he is asked, nothing more."
+        },
+        "joins_at": "on_request"
+      },
+      {
+        "role": {
+          "en": "Head of e-commerce"
+        },
+        "knows": {
+          "en": "That the webshop subscription belongs to the agency and that Quillmere should have no access to it."
+        },
+        "joins_at": "roll:4"
+      },
+      {
+        "role": {
+          "en": "Legal counsel / DPO"
+        },
+        "knows": {
+          "en": "That Brightwater cannot interview or discipline a Quillmere employee; everything goes through Quillmere under the contract."
+        },
+        "joins_at": "on_request"
+      },
+      {
+        "role": {
+          "en": "CFO"
+        },
+        "knows": {
+          "en": "Who signed the Quillmere contract and that the UEBA add-on was declined last year."
+        },
+        "joins_at": "on_request"
+      },
+      {
+        "role": {
+          "en": "CEO"
+        },
+        "joins_at": "on_request"
+      }
+    ],
+    "stakeholders": [
+      {
+        "role": {
+          "en": "Procurement"
+        },
+        "why": {
+          "en": "Owns the contract, the exit clause and any audit right Brightwater does or does not have."
+        }
+      },
+      {
+        "role": {
+          "en": "Facilities / reception"
+        },
+        "why": {
+          "en": "Holds the visitor log and badges for Quillmere technicians on site."
+        }
+      },
+      {
+        "role": {
+          "en": "HR"
+        },
+        "why": {
+          "en": "Has no authority over Quillmere staff, but will be asked to; good moment to test that boundary."
+        }
+      }
+    ],
+    "starting_situation": {
+      "en": "Monday 08:20. In Quillmere's weekly report the IT coordinator sees a session of svc-quill-adm on Sunday from 02:47 to 04:31, without a change ticket. The agreed maintenance window is Thursday evening. Quillmere's service desk replies within five minutes: 'probably an automated patch run, we'll check'.",
+      "nl": "Maandag 08:20. In het weekrapport van Quillmere ziet de IT-coördinator een sessie van svc-quill-adm op zondag van 02:47 tot 04:31, zonder changeticket. Het afgesproken onderhoudsvenster is donderdagavond. De servicedesk van Quillmere antwoordt binnen vijf minuten: 'wellicht een automatische patchrun, we kijken het na'."
+    },
+    "known_at_start": [
+      {
+        "en": "svc-quill-adm is a shared account used by six Quillmere engineers."
+      },
+      {
+        "en": "Quillmere runs the SIEM; Brightwater can look but not change anything."
+      }
+    ],
+    "rules_note": {
+      "en": "Standard B&B rules: 10 turns, +3 on established procedures. Pause after the first card reveal to discuss the human indicators."
+    }
+  },
+  "selection": {
+    "initial": {
+      "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_06.png",
+      "name": "Compromised Trusted Relationship"
+    },
+    "pivot": {
+      "ref": "decks/CloudSecurity/BNB_CARDS_CloudDeck_PE_2.png",
+      "name": "Credentials Exposed in Environment Variables"
+    },
+    "c2": {
+      "ref": "decks/RedCanary/REDCANARY__15.png",
+      "name": "Authorized Remote Tools"
+    },
+    "persist": {
+      "ref": "decks/CloudSecurity/BNB_CARDS_CloudDeck_PERSIST_3.png",
+      "name": "MFA Bypass: App Password Creation"
+    },
+    "established": [
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_34.png",
+        "name": "Security Information and Event Management (SIEM) Log Analysis"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_35.png",
+        "name": "Firewall Log Analysis"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_44.png",
+        "name": "Cloud Event Log Analysis"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_42.png",
+        "name": "Crisis Management"
+      }
+    ],
+    "excluded": [
+      {
+        "card": {
+          "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_39.png",
+          "name": "User and Entity Behavior Analytics (UEBA)"
+        },
+        "why": {
+          "en": "Quillmere offered it as an add-on last year; the CFO declined it on cost."
+        }
+      },
+      {
+        "card": {
+          "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_43.png",
+          "name": "Memory Analysis"
+        },
+        "why": {
+          "en": "No forensic capability in-house; the incident-response retainer is with Quillmere."
+        }
+      }
+    ]
+  }
+}

@@ -340,22 +340,35 @@
     });
 
     // established detections and the rest. The rest is built from the whole deck, not from the engine's pool
-    var est = {}, exRef = {}, exName = {};
+    var est = {}, exRef = {}, exName = {};   // exName: names that stay out of the other detections (excluded and established)
     var out = empty(byId('output'));
     model.sel.established.forEach(function (c) {
       est[stripQ(c.ref)] = true;
+      exName[norm(cardHit(c).entry.name)] = true;   // the MEGA Deck has several cards with the same name: only the chosen one is shown
       out.appendChild(makeNode('procedure', cardHit(c)));
     });
     model.sel.excluded.forEach(function (x) {
       exRef[stripQ(x.card.ref)] = true;
       exName[norm(cardHit(x.card).entry.name)] = true;
     });
-    var rest = empty(byId('remainder'));
-    ((root.cardData && root.cardData.data) || []).forEach(function (e, i) {
+    // The other detections: every procedure card of the deck, but one card per name, as the engine does in its random mode
+    // (the MEGA Deck has up to four cards with the same name). A card that a finding or a trigger of the scenario names wins
+    // over the first card of its name, so what the Incident Master expects can be picked.
+    var wanted = {};
+    requirements(model).forEach(function (r) { if (r.type === 'procedure') wanted[stripQ(r.card.ref)] = true; });
+    var chosen = {};   // name -> index of the card shown
+    var data = (root.cardData && root.cardData.data) || [];
+    data.forEach(function (e, i) {
       if (e.type !== 'procedure') return;
-      var k = stripQ(e.image);
-      if (est[k] || exRef[k] || exName[norm(e.name)]) return;
-      rest.appendChild(makeNode('procedure', { entry: e, n: i + 1 }));
+      var k = stripQ(e.image), nm = norm(e.name);
+      if (est[k] || exRef[k] || exName[nm]) return;
+      if (chosen[nm] === undefined || (wanted[k] && !wanted[stripQ(data[chosen[nm]].image)])) chosen[nm] = i;
+    });
+    var rest = empty(byId('remainder'));
+    data.forEach(function (e, i) {
+      if (e.type === 'procedure' && chosen[norm(e.name)] === i && !est[stripQ(e.image)] && !exRef[stripQ(e.image)] && !exName[norm(e.name)]) {
+        rest.appendChild(makeNode('procedure', { entry: e, n: i + 1 }));
+      }
     });
 
     renderStart();

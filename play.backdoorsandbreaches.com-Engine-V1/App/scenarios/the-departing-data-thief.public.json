@@ -1,0 +1,397 @@
+{
+  "schema_version": "0.2",
+  "format": "bnb-scenario-public",
+  "id": "the-departing-data-thief",
+  "version": "1.0",
+  "meta": {
+    "title": {
+      "en": "The Departing Data Thief",
+      "nl": "De datadief op de valreep"
+    },
+    "subtitle": {
+      "en": "Notice period, open doors",
+      "nl": "Opzegtermijn, open deuren"
+    },
+    "deck": "MegaWildcard",
+    "languages": [
+      "en",
+      "nl"
+    ],
+    "authors": [
+      "Wildcard Group"
+    ],
+    "updated": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0",
+    "tags": [
+      "insider-risk",
+      "ip-theft",
+      "departing-employee",
+      "cloud-secrets",
+      "cloud-exfil",
+      "offboarding",
+      "hr-security-fusion"
+    ],
+    "service_line": "insider-risk",
+    "threat_actor": "malicious-insider",
+    "difficulty": 3,
+    "duration_minutes": 120,
+    "players": {
+      "min": 4,
+      "max": 10
+    },
+    "audience": [
+      "soc",
+      "it-ops",
+      "legal-hr",
+      "management"
+    ],
+    "sector": [
+      "software",
+      "saas"
+    ],
+    "exercise_objectives": [
+      {
+        "en": "Connect an HR signal (a resignation to a competitor) to technical activity before the person walks out the door",
+        "nl": "Een HR-signaal (ontslag richting een concurrent) koppelen aan technische activiteit voordat de persoon de deur uitstapt"
+      },
+      {
+        "en": "Investigate a named employee within the limits of the monitoring policy, with HR and Legal at the table from the start",
+        "nl": "Een medewerker bij naam onderzoeken binnen de grenzen van het monitoringbeleid, met HR en Legal vanaf het begin aan tafel"
+      },
+      {
+        "en": "Preserve evidence before anyone confronts, reimages or offboards",
+        "nl": "Bewijs veiligstellen voordat iemand confronteert, een laptop herinstalleert of een account afsluit"
+      },
+      {
+        "en": "Prove that offboarding really ends access: keys, tokens and MFA devices, not just the SSO account",
+        "nl": "Aantonen dat de offboarding de toegang echt afsluit: sleutels, tokens en MFA-toestellen, niet alleen het SSO-account"
+      }
+    ],
+    "frameworks": [
+      {
+        "id": "cert-profile",
+        "ref": "Theft of Intellectual Property",
+        "label": {
+          "en": "CERT insider threat profile"
+        }
+      },
+      {
+        "id": "insa-roadmap",
+        "ref": "#8",
+        "label": {
+          "en": "Operations: detection indicators"
+        }
+      },
+      {
+        "id": "insa-roadmap",
+        "ref": "#11",
+        "label": {
+          "en": "Operations: incident triage and analysis"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 1",
+        "label": {
+          "en": "Know and protect your critical assets"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 2",
+        "label": {
+          "en": "Formalised insider risk management programme"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 5",
+        "label": {
+          "en": "Anticipate and manage negative issues in the work environment"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 6",
+        "label": {
+          "en": "Include insiders and trusted business partners in enterprise risk assessments"
+        }
+      },
+      {
+        "id": "ccdcoe",
+        "ref": "personal",
+        "label": {
+          "en": "Insider threat indicators: personal",
+          "nl": "Indicatoren van insiderdreiging: persoonlijk"
+        }
+      },
+      {
+        "id": "ccdcoe",
+        "ref": "behavioural",
+        "label": {
+          "en": "Insider threat indicators: behavioural",
+          "nl": "Indicatoren van insiderdreiging: gedrag"
+        }
+      },
+      {
+        "id": "ccdcoe",
+        "ref": "computer-networks",
+        "label": {
+          "en": "Insider threat indicators: computers and networks",
+          "nl": "Indicatoren van insiderdreiging: computers en netwerken"
+        }
+      },
+      {
+        "id": "ccdcoe",
+        "ref": "client-side",
+        "label": {
+          "en": "Insider threat indicators: client side",
+          "nl": "Indicatoren van insiderdreiging: werkpost"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1078",
+        "label": {
+          "en": "Valid Accounts"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1213",
+        "label": {
+          "en": "Data from Information Repositories"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1555.006",
+        "label": {
+          "en": "Credentials from Password Stores: Cloud Secrets Management Stores"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1537",
+        "label": {
+          "en": "Transfer Data to Cloud Account"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1567",
+        "label": {
+          "en": "Exfiltration Over Web Service"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1098.001",
+        "label": {
+          "en": "Account Manipulation: Additional Cloud Credentials"
+        }
+      },
+      {
+        "id": "gdpr",
+        "ref": "art. 6(1)(f), art. 35",
+        "label": {
+          "en": "Legitimate interest and DPIA for employee monitoring",
+          "nl": "Gerechtvaardigd belang en DPIA bij het monitoren van medewerkers"
+        }
+      }
+    ],
+    "compatible_decks": [
+      "MegaWildcard"
+    ]
+  },
+  "presentation": {
+    "teaser": {
+      "en": "The cloud bill went up ninefold in one weekend. The platform team points at its migration. On Friday there is a farewell drink.",
+      "nl": "De cloudfactuur werd in één weekend negen keer zo hoog. Het platformteam wijst naar zijn migratie. Vrijdag is er een afscheidsdrink."
+    },
+    "cover": "covers/the-departing-data-thief.webp",
+    "cover_alt": {
+      "en": "An office desk with a half-packed cardboard box, a laptop still logged in and a farewell card",
+      "nl": "Een bureau met een half ingepakte kartonnen doos, een laptop die nog aangemeld is en een afscheidskaartje"
+    },
+    "accent": "navy",
+    "order": 4
+  },
+  "scene": {
+    "lead_in": {
+      "en": "Monday, 08:40. The product floor smells of coffee and cake: someone is leaving on Friday and the card is already going round. In the IT channel, a FinOps bot has posted something nobody has clicked on yet.",
+      "nl": "Maandag, 08:40. Op de productverdieping ruikt het naar koffie en taart: iemand vertrekt vrijdag en het kaartje gaat al rond. In het IT-kanaal heeft een FinOps-bot iets gepost waar nog niemand op geklikt heeft."
+    },
+    "organisation": {
+      "name": "Kestrelvale Analytics (fictitious)",
+      "profile": {
+        "en": "Belgian B2B software company, 380 staff, sells a pricing and demand-forecasting platform to retailers in the Benelux and France. Its crown jewels are the forecasting models, the product roadmap and five years of anonymised-in-theory customer sales data."
+      },
+      "environment": {
+        "en": "SSO with MFA for all staff. Production and the data platform run on AWS (S3 data lake, IAM users still used by a few legacy integrations). A cloud-hosted secrets manager holds service credentials. Releases are automated from the project-tracking platform. A shared analytics workbench (notebook server) is open to product managers and analysts. Git platform with personal access tokens allowed. A SIEM collects SSO, VPN, endpoint, git and data-platform logs; its use cases were written for outside attackers (malware, brute force, impossible travel). Cloud audit trails go to a separate cloud SIEM that the platform team watches. A runtime agent runs on every cloud workload. No UEBA."
+      },
+      "constraints": {
+        "en": "A monitoring policy exists and was discussed with the works council, but it has never been applied to an individual. HR and Security report to different directors and do not share cases. Offboarding is a ticket that disables the SSO account at 17:00 on the last day."
+      }
+    },
+    "roles": [
+      {
+        "role": {
+          "en": "SOC analyst"
+        },
+        "plays": {
+          "en": "Owns the SIEM and takes the first alert."
+        },
+        "joins_at": "start"
+      },
+      {
+        "role": {
+          "en": "Cloud platform engineer"
+        },
+        "plays": {
+          "en": "Owns AWS, the secrets manager and the cloud SIEM."
+        },
+        "knows": {
+          "en": "A data-lake region migration ran last weekend."
+        },
+        "joins_at": "start"
+      },
+      {
+        "role": {
+          "en": "CISO"
+        },
+        "plays": {
+          "en": "Decides on escalation and who is told what."
+        },
+        "joins_at": "start"
+      },
+      {
+        "role": {
+          "en": "HR business partner"
+        },
+        "knows": {
+          "en": "A senior product manager resigned four weeks ago; her last day is Friday. Through a recruiter, HR heard she is joining a direct competitor. Nobody told Security."
+        },
+        "joins_at": "on_request"
+      },
+      {
+        "role": {
+          "en": "Legal counsel / DPO"
+        },
+        "knows": {
+          "en": "The monitoring policy and its steps; that targeted monitoring of one person needs a documented reason and proportionality."
+        },
+        "joins_at": "on_request"
+      },
+      {
+        "role": {
+          "en": "Head of product"
+        },
+        "plays": {
+          "en": "Her manager."
+        },
+        "knows": {
+          "en": "She was passed over for promotion twice and said so, loudly, in a team retro. She asked for raw data access 'for a pricing study' that is not on the roadmap."
+        },
+        "joins_at": "roll:4"
+      }
+    ],
+    "stakeholders": [
+      {
+        "role": {
+          "en": "Works council"
+        },
+        "why": {
+          "en": "The monitoring policy was presented to them; any individual monitoring must follow it."
+        }
+      },
+      {
+        "role": {
+          "en": "Key retail customers"
+        },
+        "why": {
+          "en": "Their sales data may have left; contracts include breach notification duties."
+        }
+      },
+      {
+        "role": {
+          "en": "CEO"
+        },
+        "why": {
+          "en": "Decides on legal action against the employee and the competitor."
+        }
+      }
+    ],
+    "starting_situation": {
+      "en": "08:45: the FinOps cost-anomaly alert on the analytics account. Data transfer out over the weekend cost €4,180, against a weekend average of €460. The ticket is unassigned.",
+      "nl": "08:45: de FinOps-melding voor kostenafwijkingen op het analytics-account. Uitgaand dataverkeer kostte dit weekend €4.180, tegenover een weekendgemiddelde van €460. Het ticket is aan niemand toegewezen."
+    },
+    "known_at_start": [
+      {
+        "en": "The platform team ran a planned data-lake region migration last weekend."
+      },
+      {
+        "en": "There is no UEBA and no deception tooling."
+      }
+    ],
+    "rules_note": {
+      "en": "Standard B&B rules: 10 turns, +3 on established procedures. HR, Legal and the head of product join only when the team asks for them (or at roll 4)."
+    }
+  },
+  "selection": {
+    "initial": {
+      "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_04.png",
+      "name": "Insider Threat"
+    },
+    "pivot": {
+      "ref": "decks/CloudSecurity/BNB_CARDS_CloudDeck_PE_3.png",
+      "name": "Credential Store Compromise"
+    },
+    "c2": {
+      "ref": "decks/DataDog/DATADOG_24.png",
+      "name": "Living Off the Cloud as Exfil"
+    },
+    "persist": {
+      "ref": "decks/DataDog/DATADOG_21.png",
+      "name": "Additional Credential Creation"
+    },
+    "established": [
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_40.png",
+        "name": "Endpoint Analysis"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_38.png",
+        "name": "Endpoint Security Protection Analysis"
+      },
+      {
+        "ref": "decks/DataDog/DATADOG_04.png",
+        "name": "Workload Protection"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_42.png",
+        "name": "Crisis Management"
+      }
+    ],
+    "excluded": [
+      {
+        "card": {
+          "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_39.png",
+          "name": "User and Entity Behavior Analytics (UEBA)"
+        },
+        "why": {
+          "en": "No UEBA; nobody baselines what a normal product manager does."
+        }
+      },
+      {
+        "card": {
+          "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_37.png",
+          "name": "Active Defense and Cyber Deception"
+        },
+        "why": {
+          "en": "No honeytokens or decoy data were ever deployed."
+        }
+      }
+    ]
+  }
+}

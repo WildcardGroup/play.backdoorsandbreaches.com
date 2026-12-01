@@ -98,8 +98,104 @@ def motif_ransom():
             % (PANEL, WHITE, ORANGE, MIST, WHITE, TEAL, WHITE, NAVY, NAVY))
 
 
+# ---- motifs for the scenarios of the starter set (each follows the cover_alt text of its scenario) -------------------------------
+def motif_finance():
+    """A finance desk late in the evening: stacked folders, a laptop and a desk phone under one lamp."""
+    return (f'<path d="M-210,118 H210" stroke="{WHITE}" stroke-width="5"/>'
+            f'<path d="M96,-44 L150,-30 L236,118 H60 Z" fill="{WHITE}" opacity=".07"/>'                                   # cone of light
+            f'<rect x="-190" y="84" width="140" height="34" rx="6" fill="{PANEL}" stroke="{WHITE}" stroke-width="4"/>'
+            f'<rect x="-180" y="50" width="140" height="34" rx="6" fill="{PANEL}" stroke="{WHITE}" stroke-width="4"/>'
+            f'<rect x="-170" y="16" width="140" height="34" rx="6" fill="{PANEL}" stroke="{ORANGE}" stroke-width="4"/>'
+            f'<path d="M-170,16 V8 H-140 V16" fill="{ORANGE}"/>'
+            f'<rect x="-20" y="-40" width="130" height="92" rx="8" fill="{PANEL}" stroke="{WHITE}" stroke-width="4"/>'
+            f'<path d="M-6,-24 H96 M-6,-8 H70 M-6,8 H84" stroke="{MIST}" stroke-width="5" stroke-linecap="round" opacity=".7"/>'
+            f'<path d="M-40,56 H130 L118,70 H-28 Z" fill="{TEAL}" stroke="{WHITE}" stroke-width="4" stroke-linejoin="round"/>'
+            f'<rect x="130" y="84" width="60" height="34" rx="8" fill="{PANEL}" stroke="{WHITE}" stroke-width="4"/>'       # desk phone
+            f'<path d="M138,84 C144,60 176,60 182,84" fill="none" stroke="{ORANGE}" stroke-width="9" stroke-linecap="round"/>'
+            f'<rect x="196" y="108" width="40" height="10" rx="3" fill="{WHITE}"/>'                                         # lamp: base, stem, arm, shade
+            f'<path d="M216,108 V10 L150,-50" fill="none" stroke="{WHITE}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<g transform="translate(128,-58) rotate(28)"><path d="M-40,-8 H34 L48,28 H-54 Z" fill="{ORANGE}" stroke="{WHITE}" stroke-width="4" stroke-linejoin="round"/></g>')
+
+
+def motif_chair():
+    """An empty executive chair in a glass meeting room, a phone face down on the table."""
+    return (f'<rect x="-210" y="-150" width="420" height="270" rx="10" fill="none" stroke="{MIST}" stroke-width="3" opacity=".45"/>'
+            f'<path d="M0,-150 V120" stroke="{MIST}" stroke-width="3" opacity=".35"/>'
+            f'<rect x="-190" y="60" width="380" height="16" rx="6" fill="{TEAL}" stroke="{WHITE}" stroke-width="4"/>'
+            f'<rect x="-40" y="-110" width="100" height="130" rx="34" fill="{PANEL}" stroke="{WHITE}" stroke-width="5"/>'
+            f'<rect x="-52" y="22" width="124" height="28" rx="12" fill="{PANEL}" stroke="{WHITE}" stroke-width="5"/>'
+            f'<path d="M10,50 V86 M-40,100 L10,86 L60,100" stroke="{WHITE}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+            f'<g transform="translate(90,30) rotate(-8)"><rect width="58" height="30" rx="6" fill="{NAVY}" stroke="{ORANGE}" stroke-width="4"/>'
+            f'<circle cx="46" cy="9" r="4" fill="{ORANGE}"/></g>')
+
+
+def motif_dominoes():
+    """A row of falling dominoes across an architect's drawing table."""
+    out = (f'<path d="M-210,100 L-170,40 H190 L230,100 Z" fill="{TEAL}" stroke="{WHITE}" stroke-width="4" stroke-linejoin="round"/>'
+           f'<path d="M-130,40 L-150,100 M-40,40 L-50,100 M50,40 L50,100 M140,40 L150,100 M-190,70 H210" stroke="{MIST}" stroke-width="2" opacity=".5"/>')
+    # dominoes: standing at the left, then tilting more and more to the right, the last one lies flat
+    for i, ang in enumerate([0, 0, 8, 22, 40, 62, 90]):
+        x = -150 + i * 52
+        col = ORANGE if i == 6 else WHITE
+        out += (f'<g transform="translate({x},40) rotate({ang})"><rect x="-14" y="-100" width="28" height="100" rx="5" fill="{PANEL}" stroke="{col}" stroke-width="4"/>'
+                f'<path d="M-14,-50 H14" stroke="{col}" stroke-width="3"/><circle cx="0" cy="-75" r="4" fill="{col}"/><circle cx="0" cy="-25" r="4" fill="{col}"/></g>')
+    return out
+
+
+def motif_box():
+    """A half-packed cardboard box, a laptop still logged in and a farewell card."""
+    return (f'<path d="M-210,118 H210" stroke="{WHITE}" stroke-width="5"/>'
+            f'<path d="M-190,0 L-150,-40 H-30 L10,0 Z" fill="{TEAL}" stroke="{WHITE}" stroke-width="4" stroke-linejoin="round"/>'          # open flaps
+            f'<rect x="-190" y="0" width="200" height="118" rx="6" fill="{PANEL}" stroke="{WHITE}" stroke-width="4"/>'
+            f'<rect x="-150" y="-66" width="50" height="70" rx="5" fill="{PANEL}" stroke="{ORANGE}" stroke-width="4" transform="rotate(-8 -125 -30)"/>'   # folder sticking out
+            f'<circle cx="-50" cy="-34" r="20" fill="{PANEL}" stroke="{WHITE}" stroke-width="4"/><path d="M-62,-34 H-38 M-50,-46 V-22" stroke="{MIST}" stroke-width="4"/>'
+            f'<rect x="50" y="-40" width="150" height="100" rx="8" fill="{PANEL}" stroke="{WHITE}" stroke-width="4"/>'                         # laptop, logged in
+            f'<circle cx="125" cy="-8" r="14" fill="none" stroke="{ORANGE}" stroke-width="5"/><path d="M99,40 C103,18 147,18 151,40" fill="none" stroke="{ORANGE}" stroke-width="5" stroke-linecap="round"/>'
+            f'<path d="M30,64 H220 L206,80 H44 Z" fill="{TEAL}" stroke="{WHITE}" stroke-width="4" stroke-linejoin="round"/>'
+            f'<g transform="translate(96,84) rotate(-6)"><rect width="84" height="34" rx="4" fill="{WHITE}"/><path d="M42,0 V34" stroke="{NAVY}" stroke-width="2"/>'
+            f'<path d="M62,17 l5,-7 l5,7 l-5,6 z" fill="{ORANGE}"/></g>')
+
+
+def motif_horse():
+    """A wooden horse in a server room, a vendor badge on its chest."""
+    racks = ''.join(f'<rect x="{x}" y="-150" width="70" height="250" rx="6" fill="{PANEL}" stroke="{MIST}" stroke-width="3" opacity=".8"/>'
+                    + ''.join(f'<circle cx="{x+14}" cy="{y}" r="4" fill="{TEAL if (i+j) % 3 else MIST}"/><path d="M{x+26},{y} h34" stroke="{MIST}" stroke-width="3" opacity=".6"/>'
+                              for j, y in enumerate(range(-120, 90, 30)))
+                    for i, x in enumerate((-250, 180)))
+    return (racks +
+            f'<rect x="-150" y="104" width="250" height="14" rx="4" fill="{PANEL}" stroke="{WHITE}" stroke-width="4"/>'                 # platform
+            f'<circle cx="-110" cy="128" r="13" fill="{PANEL}" stroke="{WHITE}" stroke-width="4"/><circle cx="50" cy="128" r="13" fill="{PANEL}" stroke="{WHITE}" stroke-width="4"/>'
+            f'<g fill="{TEAL}" stroke="{WHITE}" stroke-width="5" stroke-linejoin="round">'
+            f'<path d="M-120,56 H-96 V106 H-120 Z M-70,56 H-46 V106 H-70 Z M10,56 H34 V106 H10 Z M52,56 H76 V106 H52 Z"/>'            # legs
+            f'<path d="M-130,-14 Q-130,-30 -110,-30 H20 Q50,-30 62,-62 L72,-112 L112,-132 L146,-112 L152,-84 L116,-72 L100,-56 L92,-30 Q96,-12 84,56 H-100 Q-130,56 -130,26 Z"/>'
+            f'</g>'
+            f'<path d="M-130,-8 Q-168,10 -158,56" fill="none" stroke="{WHITE}" stroke-width="5" stroke-linecap="round"/>'               # tail
+            f'<path d="M80,-118 L84,-146 L98,-124 Z" fill="{TEAL}" stroke="{WHITE}" stroke-width="4" stroke-linejoin="round"/>'          # ear
+            f'<path d="M66,-70 L56,-26 M74,-100 L62,-62" stroke="{ORANGE}" stroke-width="6" stroke-linecap="round"/>'                  # mane
+            f'<circle cx="122" cy="-100" r="5" fill="{WHITE}"/>'
+            f'<path d="M72,-20 L76,2" stroke="{WHITE}" stroke-width="4" stroke-linecap="round"/>'                                       # lanyard
+            f'<rect x="56" y="2" width="42" height="52" rx="6" fill="{ORANGE}" stroke="{WHITE}" stroke-width="4"/><circle cx="77" cy="18" r="7" fill="{NAVY}"/><path d="M66,42 H88" stroke="{NAVY}" stroke-width="4"/>')
+
+
+def motif_factory():
+    """A die-casting line in a dim factory hall, a crate of rejected castings in front."""
+    return (f'<path d="M-210,118 H210" stroke="{WHITE}" stroke-width="5"/>'
+            f'<path d="M-210,118 V-20 L-150,-60 V-20 L-90,-60 V-20 L-30,-60 V-20 L30,-60 V118" fill="{PANEL}" stroke="{WHITE}" stroke-width="5" stroke-linejoin="round"/>'  # sawtooth hall
+            f'<rect x="-170" y="-130" width="26" height="76" fill="{PANEL}" stroke="{WHITE}" stroke-width="5"/>'
+            f'<path d="M-170,-150 H-144" stroke="{MIST}" stroke-width="5" opacity=".6"/>'
+            f'<rect x="-180" y="30" width="190" height="14" rx="4" fill="{TEAL}"/>'                                                         # conveyor
+            f'<rect x="-120" y="-30" width="76" height="60" rx="6" fill="{TEAL}" stroke="{WHITE}" stroke-width="4"/>'                       # press
+            f'<path d="M-82,-30 V-52" stroke="{WHITE}" stroke-width="8" stroke-linecap="round"/>'
+            f'<path d="M-170,76 H-30" stroke="{MIST}" stroke-width="3" opacity=".5"/>'
+            f'<path d="M60,118 V10 H110 V-20 H150 V118" fill="none" stroke="{MIST}" stroke-width="3" opacity=".0"/>'
+            f'<path d="M60,70 L90,50 H190 L200,70 V118 H60 Z" fill="{PANEL}" stroke="{ORANGE}" stroke-width="5" stroke-linejoin="round"/>'  # crate
+            + ''.join(f'<circle cx="{x}" cy="{y}" r="13" fill="{TEAL}" stroke="{WHITE}" stroke-width="3"/>' for x, y in ((92, 50), (128, 44), (164, 50), (110, 24), (146, 22)))
+            + f'<path d="M80,86 H180 M80,102 H180" stroke="{ORANGE}" stroke-width="4" opacity=".8"/>')
+
+
 MOTIFS = {'captcha': motif_captcha, 'alerts': motif_alerts, 'insider': motif_insider, 'laptop': motif_laptop, 'sim': motif_sim,
-          'ransom': motif_ransom}
+          'ransom': motif_ransom, 'finance': motif_finance, 'chair': motif_chair, 'dominoes': motif_dominoes, 'box': motif_box,
+          'horse': motif_horse, 'factory': motif_factory}
 
 
 def cover_svg(name, seed=20261201):

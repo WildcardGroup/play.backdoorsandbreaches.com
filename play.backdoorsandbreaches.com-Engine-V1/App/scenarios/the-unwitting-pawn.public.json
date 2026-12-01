@@ -1,0 +1,430 @@
+{
+  "schema_version": "0.2",
+  "format": "bnb-scenario-public",
+  "id": "the-unwitting-pawn",
+  "version": "0.1",
+  "meta": {
+    "title": {
+      "en": "The Unwitting Pawn",
+      "nl": "De argeloze pion"
+    },
+    "subtitle": {
+      "en": "One helpful yes in closing week",
+      "nl": "Eén behulpzaam ja in de afsluitweek"
+    },
+    "deck": "MegaWildcard",
+    "languages": [
+      "en",
+      "nl"
+    ],
+    "authors": [
+      "Wildcard Group"
+    ],
+    "updated": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0",
+    "tags": [
+      "insider-risk",
+      "vishing",
+      "compromised-insider",
+      "patch-exception",
+      "payment-fraud",
+      "wmi-persistence",
+      "reporting-culture"
+    ],
+    "service_line": "insider-risk",
+    "threat_actor": "compromised-insider",
+    "difficulty": 3,
+    "duration_minutes": 90,
+    "players": {
+      "min": 4,
+      "max": 10
+    },
+    "audience": [
+      "soc",
+      "it-ops",
+      "management",
+      "legal-hr"
+    ],
+    "sector": [
+      "food distribution",
+      "wholesale"
+    ],
+    "exercise_objectives": [
+      {
+        "en": "Treat an employee who was manipulated as a victim and a source of evidence, not as a suspect",
+        "nl": "Een medewerker die gemanipuleerd werd behandelen als slachtoffer en als bron van bewijs, niet als verdachte"
+      },
+      {
+        "en": "Follow the attacker from one workstation to the system that actually matters, and keep looking after the first clean-up",
+        "nl": "De aanvaller volgen van één werkpost naar het systeem dat er echt toe doet, en blijven zoeken na de eerste opkuis"
+      },
+      {
+        "en": "Decide, with finance at the table, whether a payment run may leave while the ERP system is not trusted",
+        "nl": "Samen met financiën beslissen of een betalingsrun mag vertrekken zolang het ERP-systeem niet te vertrouwen is"
+      },
+      {
+        "en": "Weigh a deferred security patch against the business reason that deferred it",
+        "nl": "Een uitgestelde beveiligingspatch afwegen tegen de zakelijke reden waarom ze werd uitgesteld"
+      }
+    ],
+    "frameworks": [
+      {
+        "id": "cert-profile",
+        "ref": "Unintentional insider",
+        "label": {
+          "en": "Unintentional insider threat: victim of social engineering"
+        }
+      },
+      {
+        "id": "insa-roadmap",
+        "ref": "#7",
+        "label": {
+          "en": "Communications, training and awareness"
+        }
+      },
+      {
+        "id": "insa-roadmap",
+        "ref": "#8",
+        "label": {
+          "en": "Detection indicators"
+        }
+      },
+      {
+        "id": "insa-roadmap",
+        "ref": "#11",
+        "label": {
+          "en": "Incident triage: isolated case or wider campaign"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 7",
+        "label": {
+          "en": "Watch what social media reveals about staff and structure"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 8",
+        "label": {
+          "en": "Organise work so that stress does not produce mistakes"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 9",
+        "label": {
+          "en": "Make insider awareness part of recurring security training"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 10",
+        "label": {
+          "en": "Strict password and account management"
+        }
+      },
+      {
+        "id": "ccdcoe",
+        "ref": "Behavioural",
+        "label": {
+          "en": "Careless with security procedures; high risk tolerance under pressure"
+        }
+      },
+      {
+        "id": "ccdcoe",
+        "ref": "Computer networks",
+        "label": {
+          "en": "Malware execution; connections to unknown destinations; unusual protocols or services"
+        }
+      },
+      {
+        "id": "ccdcoe",
+        "ref": "Client-side",
+        "label": {
+          "en": "Anti-malware alerts; software errors; blocked or listed files"
+        }
+      },
+      {
+        "id": "ccdcoe",
+        "ref": "Service",
+        "label": {
+          "en": "Authentication failures; one account active on several devices at once"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1566.004",
+        "label": {
+          "en": "Phishing: spearphishing voice"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1204.002",
+        "label": {
+          "en": "User execution: malicious file"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1621",
+        "label": {
+          "en": "Multi-factor authentication request generation"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1210",
+        "label": {
+          "en": "Exploitation of remote services"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1136.001",
+        "label": {
+          "en": "Create account: local account"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1546.003",
+        "label": {
+          "en": "Event triggered execution: WMI event subscription"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1071.001",
+        "label": {
+          "en": "Application layer protocol: web protocols"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1041",
+        "label": {
+          "en": "Exfiltration over C2 channel"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1565.001",
+        "label": {
+          "en": "Data manipulation: stored data"
+        }
+      },
+      {
+        "id": "nis2",
+        "ref": "art. 21.2(b)",
+        "label": {
+          "en": "Incident handling"
+        }
+      },
+      {
+        "id": "nis2",
+        "ref": "art. 21.2(e)",
+        "label": {
+          "en": "Vulnerability handling and maintenance"
+        }
+      },
+      {
+        "id": "nis2",
+        "ref": "art. 21.2(g)",
+        "label": {
+          "en": "Cyber hygiene and training"
+        }
+      }
+    ],
+    "compatible_decks": [
+      "MegaWildcard"
+    ]
+  },
+  "presentation": {
+    "teaser": {
+      "en": "Quarter-end in finance. Everyone is busy, everyone wants to help, and the supplier payment run leaves tomorrow at two.",
+      "nl": "Kwartaalafsluiting op financiën. Iedereen heeft het druk, iedereen wil helpen, en morgen om twee uur vertrekt de betalingsrun."
+    },
+    "cover": "covers/the-unwitting-pawn.webp",
+    "cover_alt": {
+      "en": "A finance office late in the evening: stacked folders, a laptop and a desk phone under a single lamp",
+      "nl": "Een boekhoudkantoor laat op de avond: stapels mappen, een laptop en een bureautelefoon onder één lamp"
+    },
+    "accent": "navy",
+    "order": 1
+  },
+  "scene": {
+    "lead_in": {
+      "en": "Wednesday, 08:45. It is closing week. Finance has worked late every evening, the ERP system is under change freeze until the books are closed, and the weekly supplier payment run goes out tomorrow at 14:00. The service desk is short one person.",
+      "nl": "Woensdag, 08:45. Het is afsluitweek. Financiën heeft elke avond laat gewerkt, het ERP-systeem zit in een wijzigingsstop tot de boeken dicht zijn, en morgen om 14:00 vertrekt de wekelijkse betalingsrun naar de leveranciers. De servicedesk draait met één man minder."
+    },
+    "organisation": {
+      "name": "Brightmoor Foodservice (fictitious)",
+      "profile": {
+        "en": "Food wholesaler supplying restaurants and care homes, 620 staff, two depots, a central finance team of 18 that pays about 200 suppliers every week."
+      },
+      "environment": {
+        "en": "Microsoft 365 with Entra ID and push-based MFA. On-prem ERP (application server, database server, web services module) that also drives supplier payments. Basic anti-malware on laptops, EDR on servers tagged business-critical. An outsourced SOC watches a SIEM fed by firewall, Entra and server logs during office hours. Software for staff comes from a self-service catalogue."
+      },
+      "constraints": {
+        "en": "A change freeze on the ERP system during closing: no changes, no restarts and no patches until the books are closed, as every quarter. The service desk calls users itself when it pushes updates, so a call from 'IT' is not unusual. No UEBA, no in-house forensics."
+      }
+    },
+    "roles": [
+      {
+        "role": {
+          "en": "Service desk lead"
+        },
+        "knows": {
+          "en": "That no update was scheduled for finance laptops this week."
+        },
+        "joins_at": "start"
+      },
+      {
+        "role": {
+          "en": "SOC analyst (outsourced)"
+        },
+        "joins_at": "start"
+      },
+      {
+        "role": {
+          "en": "ERP application owner"
+        },
+        "knows": {
+          "en": "Which ERP changes and patches wait for the end of the closing freeze, why, and who signed the exceptions."
+        },
+        "joins_at": "on_request"
+      },
+      {
+        "role": {
+          "en": "Head of finance / CFO"
+        },
+        "plays": {
+          "en": "Wants the payment run to leave on time; closing deadlines are fixed."
+        },
+        "joins_at": "roll:4"
+      },
+      {
+        "role": {
+          "en": "HR business partner"
+        },
+        "joins_at": "on_request"
+      },
+      {
+        "role": {
+          "en": "The employee's line manager"
+        },
+        "knows": {
+          "en": "That the team has been working until 21:00 every day this week."
+        },
+        "joins_at": "on_request"
+      }
+    ],
+    "stakeholders": [
+      {
+        "role": {
+          "en": "CFO"
+        },
+        "why": {
+          "en": "Owns the payment run and the closing deadline."
+        }
+      },
+      {
+        "role": {
+          "en": "HR"
+        },
+        "why": {
+          "en": "An employee is involved; the way she is treated decides whether anyone reports next time."
+        }
+      },
+      {
+        "role": {
+          "en": "Data protection officer / legal"
+        },
+        "why": {
+          "en": "Supplier and staff data may have left; a 72-hour notification clock may start."
+        }
+      },
+      {
+        "role": {
+          "en": "The house bank"
+        },
+        "why": {
+          "en": "Payments already sent can sometimes be recalled, but only fast."
+        }
+      }
+    ],
+    "starting_situation": {
+      "en": "A ticket at the service desk, 08:52: an accounts payable clerk asks whether 'the security update' is finished yet. Her laptop has been slow since Monday afternoon, and a small black window flashes now and then. The service desk has pushed no update to finance this week.",
+      "nl": "Een ticket bij de servicedesk, 08:52: een medewerkster van de crediteurenadministratie vraagt of 'de beveiligingsupdate' al klaar is. Sinds maandagnamiddag is haar laptop traag en flitst er af en toe een zwart venstertje. De servicedesk heeft deze week geen enkele update naar financiën gestuurd."
+    },
+    "known_at_start": [
+      {
+        "en": "The clerk's laptop is on the office network and she is at her desk."
+      },
+      {
+        "en": "The payment run of tomorrow 14:00 has been prepared and is waiting for approval."
+      }
+    ],
+    "rules_note": {
+      "en": "Standard B&B rules: 10 turns, +3 on established procedures. Injects come from the scenario queue, not from the random pile."
+    }
+  },
+  "selection": {
+    "initial": {
+      "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_07.png",
+      "name": "Social Engineering"
+    },
+    "pivot": {
+      "ref": "decks/Huntress/BNB_HUNTRESS_EXPANSION_7.png",
+      "name": "Unpatched Critical Security Update"
+    },
+    "c2": {
+      "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_28.png",
+      "name": "HTTPS as Exfil"
+    },
+    "persist": {
+      "ref": "decks/Huntress/BNB_HUNTRESS_EXPANSION_11.png",
+      "name": "WMI Events"
+    },
+    "established": [
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_34.png",
+        "name": "Security Information and Event Management (SIEM) Log Analysis"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_35.png",
+        "name": "Firewall Log Analysis"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_40.png",
+        "name": "Endpoint Analysis"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_42.png",
+        "name": "Crisis Management"
+      }
+    ],
+    "excluded": [
+      {
+        "card": {
+          "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_39.png",
+          "name": "User and Entity Behavior Analytics (UEBA)"
+        },
+        "why": {
+          "en": "No UEBA licence; the SOC contract covers rule-based alerts only."
+        }
+      },
+      {
+        "card": {
+          "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_43.png",
+          "name": "Memory Analysis"
+        },
+        "why": {
+          "en": "No in-house forensic capability and no incident response retainer."
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,381 @@
+{
+  "schema_version": "0.2",
+  "format": "bnb-scenario-public",
+  "id": "the-negligent-executive",
+  "version": "0.1",
+  "meta": {
+    "title": {
+      "en": "The Negligent Executive",
+      "nl": "De nonchalante CEO"
+    },
+    "subtitle": {
+      "en": "One exception, signed at the top",
+      "nl": "Eén uitzondering, getekend aan de top"
+    },
+    "deck": "MegaWildcard",
+    "languages": [
+      "en",
+      "nl"
+    ],
+    "authors": [
+      "Wildcard Group"
+    ],
+    "updated": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0",
+    "tags": [
+      "executive-risk",
+      "password-reuse",
+      "mfa-exception",
+      "kerberoasting",
+      "saas-c2",
+      "governance"
+    ],
+    "service_line": "digital-guardian",
+    "threat_actor": "negligent-insider",
+    "difficulty": 3,
+    "duration_minutes": 120,
+    "players": {
+      "min": 4,
+      "max": 10
+    },
+    "audience": [
+      "soc",
+      "it-ops",
+      "management",
+      "legal-hr"
+    ],
+    "sector": [
+      "manufacturing"
+    ],
+    "exercise_objectives": [
+      {
+        "en": "Trace how one personal habit of a senior executive turns into control of the whole domain",
+        "nl": "Volgen hoe één persoonlijke gewoonte van een topmanager uitdraait op controle over het hele domein"
+      },
+      {
+        "en": "Decide who may contain the CEO's account and devices, and who tells him, while he is abroad closing a deal",
+        "nl": "Beslissen wie het account en de toestellen van de CEO mag afsluiten, en wie het hem zegt, terwijl hij in het buitenland een deal afrondt"
+      },
+      {
+        "en": "Test whether security exceptions for leadership are owned, documented and reviewed",
+        "nl": "Toetsen of uitzonderingen op de beveiliging voor de directie een eigenaar hebben, beschreven zijn en herbekeken worden"
+      },
+      {
+        "en": "Separate negligence from bad intent and choose a proportionate HR and governance response",
+        "nl": "Nalatigheid onderscheiden van kwade opzet en een evenredige reactie kiezen vanuit HR en bestuur"
+      }
+    ],
+    "frameworks": [
+      {
+        "id": "mitre",
+        "ref": "T1110.004",
+        "label": {
+          "en": "Brute Force: Credential Stuffing"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1078",
+        "label": {
+          "en": "Valid Accounts"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1558.003",
+        "label": {
+          "en": "Steal or Forge Kerberos Tickets: Kerberoasting"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1102.002",
+        "label": {
+          "en": "Web Service: Bidirectional Communication"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1567",
+        "label": {
+          "en": "Exfiltration Over Web Service"
+        }
+      },
+      {
+        "id": "mitre",
+        "ref": "T1053.005",
+        "label": {
+          "en": "Scheduled Task/Job: Scheduled Task"
+        }
+      },
+      {
+        "id": "cert-profile",
+        "ref": "Unintentional insider threat",
+        "label": {
+          "en": "Executive credential exposure"
+        }
+      },
+      {
+        "id": "insa-roadmap",
+        "ref": "Step 3",
+        "label": {
+          "en": "Leadership buy-in"
+        }
+      },
+      {
+        "id": "insa-roadmap",
+        "ref": "Step 7",
+        "label": {
+          "en": "Communications, training and awareness"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 3",
+        "label": {
+          "en": "Document and consistently enforce administrative controls"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 7",
+        "label": {
+          "en": "Vigilance regarding social media"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 9",
+        "label": {
+          "en": "Insider threat awareness in periodic training"
+        }
+      },
+      {
+        "id": "cert-bp",
+        "ref": "BP 10",
+        "label": {
+          "en": "Strict password and account management"
+        }
+      },
+      {
+        "id": "ccdcoe",
+        "ref": "Indicator categories",
+        "label": {
+          "en": "Behavioural, personal, computer network and client-side indicators"
+        }
+      },
+      {
+        "id": "nis2",
+        "ref": "art. 20.2",
+        "label": {
+          "en": "Management body training and accountability"
+        }
+      },
+      {
+        "id": "nis2",
+        "ref": "art. 21.2(i)",
+        "label": {
+          "en": "Access control policies"
+        }
+      },
+      {
+        "id": "nis2",
+        "ref": "art. 21.2(j)",
+        "label": {
+          "en": "Multi-factor authentication"
+        }
+      }
+    ],
+    "compatible_decks": [
+      "MegaWildcard"
+    ]
+  },
+  "presentation": {
+    "teaser": {
+      "en": "The CEO was on a long-haul flight. His board pack was opened anyway, at three in the morning.",
+      "nl": "De CEO zat op een lange vlucht. Zijn raadsdossier werd toch geopend, om drie uur 's nachts."
+    },
+    "cover": "covers/the-negligent-executive.webp",
+    "cover_alt": {
+      "en": "An empty executive chair in a glass meeting room at night, a phone face down on the table",
+      "nl": "Een lege directiestoel in een glazen vergaderzaal 's nachts, met een gsm omgekeerd op tafel"
+    },
+    "accent": "navy",
+    "order": 2
+  },
+  "scene": {
+    "lead_in": {
+      "en": "Monday, 08:05. The acquisition the board has worked on for nine months is due to be signed on Thursday. The CEO flew to Singapore on Saturday evening to close it in person. The IT team is three people and a managed SOC that watches the endpoints. Nobody in the building expects this week to be about security.",
+      "nl": "Maandag, 08:05. De overname waar de raad van bestuur negen maanden aan werkte, wordt donderdag getekend. De CEO is zaterdagavond naar Singapore gevlogen om ze persoonlijk rond te maken. Het IT-team telt drie mensen, plus een externe SOC die de endpoints bewaakt. Niemand in het gebouw verwacht dat deze week over beveiliging zal gaan."
+    },
+    "organisation": {
+      "name": "Velmont Industrial Group (fictitious)",
+      "profile": {
+        "en": "Family-owned maker of industrial pumps and valves, 900 staff, two plants in Belgium and one in Poland. The CEO came from outside two years ago and is driving an acquisition that would double the group."
+      },
+      "environment": {
+        "en": "Hybrid identity: on-premises Active Directory synced to Entra ID, Microsoft 365 for mail and files, an SSL VPN that authenticates against AD with an MFA extension on the RADIUS server. EDR on all servers and laptops, monitored by a managed SOC in office hours. A small SIEM that receives AD, VPN and proxy logs but has few tuned rules."
+      },
+      "constraints": {
+        "en": "Over the years the management team asked IT for a number of exceptions to the security baseline, and got them. Nobody keeps a list and nothing has a review date. Much of Active Directory dates from the ERP rollout in 2017 and has not been cleaned up since. Executives use personal phones and tablets without device management.",
+        "nl": "Door de jaren heen vroeg het directieteam IT om een aantal uitzonderingen op de beveiligingsbasislijn, en kreeg die ook. Niemand houdt er een lijst van bij en geen enkele heeft een herzieningsdatum. Een groot deel van Active Directory stamt uit de uitrol van het ERP in 2017 en is sindsdien niet opgekuist. De directie gebruikt eigen gsm's en tablets zonder toestelbeheer."
+      }
+    },
+    "roles": [
+      {
+        "role": {
+          "en": "Security lead (incident captain)"
+        },
+        "plays": {
+          "en": "Runs the response and owns the dice."
+        },
+        "joins_at": "start"
+      },
+      {
+        "role": {
+          "en": "Infrastructure administrator"
+        },
+        "knows": {
+          "en": "That a group 'GRP-MFA-Exempt-Exec' exists, because he created it last spring on a ticket from the CEO's office so the CEO would stop getting MFA prompts on his new phone. He shares this only when someone asks about exceptions for executives."
+        },
+        "joins_at": "start"
+      },
+      {
+        "role": {
+          "en": "Executive assistant to the CEO"
+        },
+        "knows": {
+          "en": "The CEO's travel plan, that he reads mail on a personal tablet, and that he uses 'the same easy password everywhere so he does not forget it'."
+        },
+        "joins_at": "start"
+      },
+      {
+        "role": {
+          "en": "CFO (acting lead while the CEO travels)"
+        },
+        "joins_at": "on_request"
+      },
+      {
+        "role": {
+          "en": "HR director"
+        },
+        "joins_at": "roll:4"
+      },
+      {
+        "role": {
+          "en": "Legal counsel"
+        },
+        "knows": {
+          "en": "That the acquisition is under a strict NDA and that a leak may have to be disclosed to the other party."
+        },
+        "joins_at": "on_request"
+      },
+      {
+        "role": {
+          "en": "CEO (played by the Incident Master or a senior participant)"
+        },
+        "plays": {
+          "en": "Reachable only by phone between meetings, impatient, sure his phone is to blame."
+        },
+        "joins_at": "on_request"
+      }
+    ],
+    "stakeholders": [
+      {
+        "role": {
+          "en": "Chair of the board"
+        },
+        "why": {
+          "en": "Approved the acquisition and will ask whether it must be paused."
+        }
+      },
+      {
+        "role": {
+          "en": "M&A advisers on both sides"
+        },
+        "why": {
+          "en": "Hold the same confidential documents and may need to be warned."
+        }
+      },
+      {
+        "role": {
+          "en": "National CSIRT and data protection authority"
+        },
+        "why": {
+          "en": "Possible notification duties, depending on what left and whose data it was."
+        }
+      }
+    ],
+    "starting_situation": {
+      "en": "The CEO's executive assistant calls the service desk at 08:10. The draft board pack she shares with the CEO in OneDrive shows it was last opened by him on Sunday at 03:12. At that hour he was somewhere over the Indian Ocean. She sent him a message; he replied: 'Probably my phone syncing. Don't make a fuss, I'm in meetings all day.'",
+      "nl": "De directieassistente van de CEO belt om 08:10 naar de servicedesk. Volgens de bestandsactiviteit in OneDrive opende de CEO zondag om 03:12 het ontwerp van het raadsdossier dat ze samen beheren. Op dat uur zat hij ergens boven de Indische Oceaan. Ze stuurde hem een bericht. Zijn antwoord: 'Waarschijnlijk mijn gsm die synchroniseert. Maak er geen zaak van, ik zit de hele dag in vergaderingen.'"
+    },
+    "known_at_start": [
+      {
+        "en": "The CEO is in Singapore until Thursday, seven hours ahead."
+      },
+      {
+        "en": "The board pack contains the draft purchase price and the integration plan for the acquisition."
+      }
+    ],
+    "rules_note": {
+      "en": "Standard B&B rules: 10 turns, +3 on established procedures."
+    }
+  },
+  "selection": {
+    "initial": {
+      "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_10.png",
+      "name": "Credential Stuffing"
+    },
+    "pivot": {
+      "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_12.png",
+      "name": "Kerberoasting"
+    },
+    "c2": {
+      "ref": "decks/DenSecure/DENSECURE_24.png",
+      "name": "Hosted Note Taking as C2"
+    },
+    "persist": {
+      "ref": "decks/RedCanary/REDCANARY__20.png",
+      "name": "Scheduled Task"
+    },
+    "established": [
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_44.png",
+        "name": "Cloud Event Log Analysis"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_40.png",
+        "name": "Endpoint Analysis"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_41.png",
+        "name": "Isolation"
+      },
+      {
+        "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_42.png",
+        "name": "Crisis Management"
+      }
+    ],
+    "excluded": [
+      {
+        "card": {
+          "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_39.png",
+          "name": "User and Entity Behavior Analytics (UEBA)"
+        },
+        "why": {
+          "en": "Velmont has no behaviour analytics; the licence was cut when the acquisition budget was approved."
+        }
+      },
+      {
+        "card": {
+          "ref": "decks/CoreV3.1/BNB_CARDS_v3.1_37.png",
+          "name": "Active Defense and Cyber Deception"
+        },
+        "why": {
+          "en": "No honey accounts or decoys have ever been deployed."
+        }
+      }
+    ]
+  }
+}
