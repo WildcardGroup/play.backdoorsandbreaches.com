@@ -11,8 +11,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
-import { decryptBundle, readLibrary } from './build_team_bundle.mjs';
+import { decryptBundle, readLibrary, phraseFrom1Password } from './build_team_bundle.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MASTER_KEYS = ['injects', 'artifacts', 'debrief', 'facilitator', 'human_indicators', 'attack'];
@@ -74,14 +73,6 @@ export function scanSite(siteDir, library) {
     for (const it of items) if (!publicIds.has(it.id) && text.includes('"' + it.id + '"')) hits.push({ file: rel, id: it.id, what: 'id of a non-public scenario' });
   }
   return hits;
-}
-
-function phraseFrom1Password() {
-  const r = spawnSync('op', ['item', 'get', "B&B teamscenario's - teamzin", '--vault', 'Wildcard Group', '--fields', 'label=password', '--format', 'json', '--reveal'],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  if (r.status !== 0) throw new Error('1Password (op) could not give the team phrase');
-  let j = JSON.parse(r.stdout); if (Array.isArray(j)) j = j[0];
-  return j.value;
 }
 
 export async function verifyDeployed(url, phrase, library) {

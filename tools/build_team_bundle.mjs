@@ -10,7 +10,7 @@
 //
 // The team phrase is read from 1Password at build time and lives in memory of this process only. It is never written to a
 // file, a log, an argument or an environment variable. For the tests it can be passed on stdin instead (--phrase-stdin).
-// The secret reference of 1Password cannot be used because the item title contains "&" and "'", so the item is read by title.
+// It is read with `op read` of the secret reference below; the output is captured in memory and never printed.
 //
 // Usage:  node tools/build_team_bundle.mjs [--library ../bnb-scenarios] [--out App/team/bundle.json] [--phrase-stdin]
 //         [--iterations 1000000]
@@ -26,8 +26,7 @@ import { fileURLToPath } from 'node:url';
 const subtle = webcrypto.subtle;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '..');
-const OP_VAULT = 'Wildcard Group';
-const OP_ITEM = "B&B teamscenario's - teamzin";
+export const OP_REF = 'op://Wildcard Group/BnB teamscenarios - teamzin/password';
 const FORMAT = 'bnb-team-bundle';
 const AAD = 'bnb-team-bundle/v1';
 const MIN_ITER = 600000;
@@ -74,14 +73,10 @@ export function readLibrary(library) {
   return out;
 }
 
-function phraseFrom1Password() {
-  const r = spawnSync('op', ['item', 'get', OP_ITEM, '--vault', OP_VAULT, '--fields', 'label=password', '--format', 'json', '--reveal'],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  if (r.status !== 0) throw new Error('1Password (op) could not give the team phrase. Unlock 1Password and try again.');
-  let j = JSON.parse(r.stdout);
-  if (Array.isArray(j)) j = j[0];
-  if (!j || typeof j.value !== 'string' || !j.value) throw new Error('the 1Password item has no password field');
-  return j.value;
+export function phraseFrom1Password() {
+  const r = spawnSync('op', ['read', '--no-newline', OP_REF], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  if (r.status !== 0 || !r.stdout) throw new Error('1Password (op read) could not give the team phrase. Unlock 1Password and try again.');
+  return r.stdout;
 }
 
 function phraseFromStdin() {
