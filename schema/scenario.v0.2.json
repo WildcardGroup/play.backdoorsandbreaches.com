@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://play.wildcardgroup.be/schema/scenario.v0.2.json",
+  "title": "Backdoors & Breaches scenario (Wildcard Group edition)",
+  "description": "One pre-designed tabletop scenario. The JSON is the single source: the picker card, the in-depth view, the Incident Master view and the PDF are generated from it. Every section carries an audience: picker and briefing are player-safe, master is for the Incident Master only. A public build ships only picker + briefing + the card selection; master sections stay in the private library. Text fallback at runtime: requested language, then en, then the first language in meta.languages. Card names stay English (the card image is the source of truth).",
+  "type": "object",
+  "required": ["schema_version", "id", "version", "meta", "presentation", "scene", "attack", "procedures"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "0.2" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Stable slug, also the file name: <id>.json" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+(\\.\\d+)?$" },
+
+    "meta": {
+      "x-audience": "picker",
+      "type": "object",
+      "required": ["title", "deck", "languages", "classification", "status", "authors", "updated", "license"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "$ref": "#/$defs/text" },
+        "subtitle": { "$ref": "#/$defs/text" },
+        "deck": { "enum": ["CoreV3.1", "WildcardGroup", "MegaWildcard"], "description": "Deck the game loads. Every card ref must exist in it. Add-ons and consultants need MegaWildcard (or a deck with addOnEnabled)." },
+        "compatible_decks": { "type": "array", "items": { "enum": ["CoreV3.1", "WildcardGroup", "MegaWildcard"] }, "description": "Filled by the build tool: every deck in which all refs resolve" },
+        "languages": { "type": "array", "items": { "enum": ["nl", "en", "fr"] }, "minItems": 1, "uniqueItems": true, "description": "Languages that are complete for the required texts (checked by the lint)" },
+        "classification": { "enum": ["public", "internal", "client"], "description": "public = may ship with the public site; internal = Wildcard Group only; client = written for one client. Enforced by location and build, not by this flag alone" },
+        "status": { "enum": ["draft", "reviewed", "approved"] },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Required for public scenarios",
+          "properties": {
+            "derived_from_client": { "type": "boolean" },
+            "client_ref": { "type": "string", "description": "Internal reference, never a client name" },
+            "sanitised_by": { "type": "string" },
+            "approved_for_public_by": { "type": "string" },
+            "approved_on": { "type": "string", "format": "date" }
+          }
+        },
+        "authors": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Public files: 'Wildcard Group', no person names" },
+        "updated": { "type": "string", "format": "date" },
+        "license": { "type": "string", "description": "e.g. 'CC BY-NC-SA 4.0' or 'All rights reserved'. Scenario text is not GPL" },
+        "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "service_line": { "enum": ["readiness-resilience", "insider-risk", "digital-guardian", "dfir", "advisory-training"] },
+        "threat_actor": { "enum": ["external-criminal", "state-sponsored", "hacktivist", "malicious-insider", "negligent-insider", "compromised-insider", "third-party", "mixed"] },
+        "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "duration_minutes": { "type": "integer", "minimum": 15, "maximum": 480 },
+        "players": { "type": "object", "properties": { "min": { "type": "integer", "minimum": 1 }, "max": { "type": "integer", "minimum": 1 } }, "additionalProperties": false },
+        "audience": { "type": "array", "items": { "enum": ["soc", "it-ops", "management", "board", "legal-hr", "mixed"] }, "uniqueItems": true },
+        "sector": { "type": "array", "items": { "type": "string" } },
+        "exercise_objectives": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "frameworks": {
+          "type": "array",
+          "description": "Any framework mapping: mitre, nis2, cyfun, cert-profile, insa-roadmap, cert-bp, ccdcoe, ...",
+          "items": {
+            "type": "object",
+            "required": ["id", "ref"],
+            "additionalProperties": false,
+            "properties": { "id": { "type": "string" }, "ref": { "type": "string" }, "label": { "$ref": "#/$defs/text" } }
+          }
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "classification": { "const": "public" } } },
+          "then": { "required": ["provenance"], "properties": { "provenance": { "required": ["derived_from_client", "approved_for_public_by", "approved_on"], "properties": { "derived_from_client": { "const": false } } } } } }
+      ]
+    },
+
+    "presentation": {
+      "x-audience": "picker",
+      "type": "object",
+      "required": ["teaser", "cover", "cover_alt"],
+      "additionalProperties": false,
+      "properties": {
+        "teaser": { "$ref": "#/$defs/short_text", "description": "One or two sentences on the picker card, no spoilers, max 160 characters" },
+        "cover": { "type": "string", "pattern": "^covers/[a-z0-9-]+\\.(webp|png)$", "description": "Relative path inside the scenario pack; 4:3, max 200 KB, no text in the image" },
+        "cover_alt": { "$ref": "#/$defs/text" },
+        "accent": { "enum": ["teal", "orange", "navy"], "default": "teal" },
+        "order": { "type": "integer" }
+      }
+    },
+
+    "scene": {
+      "x-audience": "briefing",
+      "type": "object",
+      "required": ["lead_in", "organisation", "starting_situation"],
+      "additionalProperties": false,
+      "properties": {
+        "lead_in": { "$ref": "#/$defs/text", "description": "Read aloud. Atmosphere, no card spoilers" },
+        "organisation": {
+          "type": "object",
+          "description": "The fictitious organisation the players defend",
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string" },
+            "profile": { "$ref": "#/$defs/text" },
+            "environment": { "$ref": "#/$defs/text" },
+            "constraints": { "$ref": "#/$defs/text" }
+          }
+        },
+        "roles": {
+          "type": "array",
+          "description": "Roles to hand out at the table",
+          "items": {
+            "type": "object",
+            "required": ["role"],
+            "additionalProperties": false,
+            "properties": {
+              "role": { "$ref": "#/$defs/text" },
+              "plays": { "$ref": "#/$defs/text" },
+              "knows": { "$ref": "#/$defs/text" },
+              "joins_at": { "type": "string", "pattern": "^(start|on_request|roll:[0-9]+)$" }
+            }
+          }
+        },
+        "stakeholders": { "type": "array", "items": { "type": "object", "required": ["role"], "additionalProperties": false, "properties": { "role": { "$ref": "#/$defs/text" }, "why": { "$ref": "#/$defs/text" } } } },
+        "starting_situation": { "$ref": "#/$defs/text", "description": "The trigger at the first roll: an alert, a ticket, a call" },
+        "starting_condition": { "$ref": "#/$defs/inject_content", "description": "Optional: the engine's Starting Condition panel; a deck inject card or a custom text card" },
+        "known_at_start": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "rules_note": { "$ref": "#/$defs/text", "description": "Display only. The engine rules (10 turns, +3, success above 10, natural 1 and 20) are fixed in v0.2" }
+      }
+    },
+
+    "attack": {
+      "x-audience": "master",
+      "type": "object",
+      "description": "The hidden attack chain in engine order (a=initial, b=pivot, c=c2, d=persist). The card selection itself may ship publicly; narratives and findings are master.",
+      "required": ["initial", "pivot", "c2", "persist"],
+      "additionalProperties": false,
+      "properties": {
+        "initial": { "$ref": "#/$defs/phase" },
+        "pivot": { "$ref": "#/$defs/phase" },
+        "c2": { "$ref": "#/$defs/phase" },
+        "persist": { "$ref": "#/$defs/phase" },
+        "addons": {
+          "type": "object",
+          "description": "Engine allows at most two per phase; needs a deck with addOnEnabled",
+          "additionalProperties": false,
+          "properties": {
+            "initial": { "type": "array", "items": { "$ref": "#/$defs/phase" }, "maxItems": 2 },
+            "pivot": { "type": "array", "items": { "$ref": "#/$defs/phase" }, "maxItems": 2 },
+            "c2": { "type": "array", "items": { "$ref": "#/$defs/phase" }, "maxItems": 2 },
+            "persist": { "type": "array", "items": { "$ref": "#/$defs/phase" }, "maxItems": 2 }
+          }
+        }
+      }
+    },
+
+    "procedures": {
+      "x-audience": "briefing",
+      "type": "object",
+      "required": ["established"],
+      "additionalProperties": false,
+      "properties": {
+        "established": { "type": "array", "items": { "$ref": "#/$defs/card" }, "minItems": 4, "maxItems": 4, "description": "The four procedures the organisation does well (+3)" },
+        "excluded": {
+          "type": "array",
+          "description": "Procedures this organisation cannot do; removed from Other Procedures",
+          "items": {
+            "type": "object",
+            "required": ["card"],
+            "additionalProperties": false,
+            "properties": { "card": { "$ref": "#/$defs/card" }, "why": { "$ref": "#/$defs/text" }, "response": { "$ref": "#/$defs/text", "description": "What the IM says when the team asks for it" } }
+          }
+        },
+        "rationale": { "$ref": "#/$defs/text" }
+      }
+    },
+
+    "artifacts": {
+      "x-audience": "master",
+      "type": "array",
+      "description": "Handouts: alert text, log lines, an email, a ticket, a screenshot, a call script. Released by a trigger",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "title", "release"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "kind": { "enum": ["alert", "log", "email", "ticket", "screenshot", "call-script", "chart", "other"] },
+          "title": { "$ref": "#/$defs/text" },
+          "time": { "type": "string", "description": "In-story time, e.g. 'Mon 08:40'" },
+          "body": { "type": "string", "description": "Language-neutral content (log lines, alert text)" },
+          "body_i18n": { "$ref": "#/$defs/text" },
+          "image": { "type": "string", "pattern": "^artifacts/[a-z0-9-]+\\.(webp|png)$" },
+          "release": { "$ref": "#/$defs/trigger" }
+        }
+      }
+    },
+
+    "injects": {
+      "x-audience": "master",
+      "type": "array",
+      "description": "Planned injects in a queue the IM plays from; the deck's random inject pile is not used while a scenario is loaded",
+      "items": {
+        "type": "object",
+        "required": ["trigger", "content"],
+        "additionalProperties": false,
+        "properties": {
+          "trigger": { "$ref": "#/$defs/trigger" },
+          "content": { "$ref": "#/$defs/inject_content" },
+          "facilitator_note": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+
+    "consultants": { "x-audience": "master", "type": "array", "items": { "$ref": "#/$defs/card" }, "description": "Only with MegaWildcard" },
+
+    "human_indicators": {
+      "x-audience": "master",
+      "type": "array",
+      "description": "Observable human indicators (insider scenarios)",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "$ref": "#/$defs/text" },
+          "category": { "enum": ["personal", "behavioural", "background", "network", "client-side"] },
+          "phase": { "enum": ["before", "initial", "pivot", "c2", "persist", "after"] },
+          "seen_by": { "enum": ["hr", "manager", "colleague", "system", "security"] }
+        }
+      }
+    },
+
+    "debrief": {
+      "x-audience": "master",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "questions": {
+          "type": "array",
+          "items": { "type": "object", "required": ["text"], "additionalProperties": false, "properties": { "text": { "$ref": "#/$defs/text" }, "phase": { "type": "string" }, "audience": { "type": "string" }, "framework_ref": { "type": "string" } } }
+        },
+        "analysis": {
+          "type": "array",
+          "description": "Titled analysis elements with points, e.g. programme components",
+          "items": { "type": "object", "required": ["element", "points"], "additionalProperties": false, "properties": { "element": { "$ref": "#/$defs/text" }, "points": { "type": "array", "items": { "$ref": "#/$defs/text" } } } }
+        },
+        "key_lessons": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "recommendations": { "type": "array", "items": { "$ref": "#/$defs/text" }, "description": "Vendor-neutral" }
+      }
+    },
+
+    "facilitator": {
+      "x-audience": "master",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": { "$ref": "#/$defs/text" },
+        "ground_truth": { "$ref": "#/$defs/text", "description": "The full hidden story: who, motive, timeline" },
+        "agenda": {
+          "type": "array",
+          "items": { "type": "object", "required": ["minutes", "step"], "additionalProperties": false, "properties": { "minutes": { "type": "integer", "minimum": 1 }, "step": { "$ref": "#/$defs/text" } } }
+        },
+        "setup_checklist": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "pitfalls": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "red_herrings": { "type": "array", "items": { "$ref": "#/$defs/text" } }
+      }
+    }
+  },
+
+  "$defs": {
+    "text": {
+      "description": "Localised plain text, one key per language. Optional **bold** and line breaks. Never HTML: the loader renders with textContent",
+      "type": "object",
+      "propertyNames": { "enum": ["nl", "en", "fr"] },
+      "additionalProperties": { "type": "string", "minLength": 1 },
+      "minProperties": 1
+    },
+    "short_text": {
+      "type": "object",
+      "propertyNames": { "enum": ["nl", "en", "fr"] },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 160 },
+      "minProperties": 1
+    },
+    "card": {
+      "description": "A card in the chosen deck. 'ref' = the image path from carddb.json without ?v=; unique in every deck and the only key. The loader looks it up in the deck data (not in the deduplicated pools), checks the card type against the slot and uses the carddb's own path. 'name' is a human check; a mismatch is a warning",
+      "type": "object",
+      "required": ["ref", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "type": "string", "pattern": "^decks/[A-Za-z0-9._-]+/[A-Za-z0-9_.-]+\\.(png|jpg|webp)$" },
+        "name": { "type": "string" }
+      }
+    },
+    "trigger": {
+      "description": "All given conditions must hold. roll = the n-th dice roll of the game (1-based), not turns remaining",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "roll": { "type": "integer", "minimum": 1 },
+        "after_reveal": { "enum": ["initial", "pivot", "c2", "persist"] },
+        "on_roll": { "enum": ["natural_1", "natural_20", "three_fails"] },
+        "on_procedure": { "$ref": "#/$defs/card" },
+        "manual": { "type": "boolean" }
+      }
+    },
+    "inject_content": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "card": { "$ref": "#/$defs/card" },
+        "custom": {
+          "type": "object",
+          "required": ["title", "text"],
+          "additionalProperties": false,
+          "properties": { "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" }, "effect": { "$ref": "#/$defs/text", "description": "Applied by the IM; the engine does not enforce it" } }
+        }
+      },
+      "oneOf": [ { "required": ["card"] }, { "required": ["custom"] } ]
+    },
+    "finding": {
+      "type": "object",
+      "required": ["procedure", "result"],
+      "additionalProperties": false,
+      "properties": {
+        "procedure": { "$ref": "#/$defs/card" },
+        "result": { "$ref": "#/$defs/text", "description": "What the IM answers when this procedure succeeds" },
+        "reveals_card": { "type": "boolean", "default": true },
+        "artifact": { "type": "string", "description": "id of an artifact to hand out" }
+      }
+    },
+    "phase": {
+      "type": "object",
+      "required": ["card", "narrative"],
+      "additionalProperties": false,
+      "properties": {
+        "card": { "$ref": "#/$defs/card" },
+        "timeframe": { "$ref": "#/$defs/text", "description": "e.g. 'Saturday night' or 'weeks -3 to -1'" },
+        "narrative": { "$ref": "#/$defs/text", "description": "What the attacker does here, told when the card is revealed" },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" }, "description": "Per procedure that detects this card: what the team finds" },
+        "default_finding": { "$ref": "#/$defs/text", "description": "What any other successful procedure returns" },
+        "on_fail": { "$ref": "#/$defs/text", "description": "What the IM says on a failed roll" },
+        "hints": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "mitre_attack": { "type": "array", "items": { "type": "string", "pattern": "^T\\d{4}(\\.\\d{3})?$" } }
+      }
+    }
+  }
+}

@@ -1,6 +1,8 @@
 // VERSION*/
 // B&B - Engine.CS.1.0
 //
+// Modified by Wildcard Group (1 December 2026): addICCustom() no longer logs the undeclared global 'swap'.
+//
 var finishedBuild = false;
 var hasConsultants = false;
 var hasAddOns = false;
@@ -164,7 +166,8 @@ PER = 0
         }
         function addICCustom(objects)
         {
-          console.log(swap);
+          // Wildcard Group (1 December 2026): the original called console.log(swap) here; 'swap' only exists after
+          // choose() has run, so any other caller (the scenario loader) crashed with a ReferenceError. See MODIFICATIONS.md.
             IC++
             if (IC > 2) {
                 

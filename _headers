@@ -26,6 +26,8 @@
   Content-Type: text/plain; charset=utf-8
 /play.backdoorsandbreaches.com-Engine-V1/HowTo-CustomDecks.md
   Content-Type: text/plain; charset=utf-8
+/play.backdoorsandbreaches.com-Engine-V1/App/scenarios/README.md
+  Content-Type: text/plain; charset=utf-8
 
 # card images rarely change: let browsers keep them for a day
 /play.backdoorsandbreaches.com-Engine-V1/App/decks/*

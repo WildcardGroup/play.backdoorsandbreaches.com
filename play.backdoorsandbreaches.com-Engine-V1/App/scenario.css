@@ -1,0 +1,166 @@
+/* Scenario library, briefing and Incident Master panels (new file, 1 December 2026, GNU GPL v3).
+   Brand: navy #0B2641, teal #005670, orange #E7853C. Never black. Tokens come from ../../assets/wildcard.css. */
+
+/* ---- toolbar buttons ---- */
+#scenarioselectoropen, #scenariofileopen{margin:0}
+
+/* ---- banner ---- */
+.sc-banner{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:10px var(--gutter);background:var(--navy);color:var(--white);font-family:var(--head);font-size:14px;border-bottom:3px solid var(--orange)}
+.sc-banner[hidden]{display:none}
+.sc-banner-label{font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:var(--white)}
+.sc-banner-title{font-size:16px}
+.sc-banner-dot{opacity:.6}
+.game .sc-banner .sc-btn{margin:0}
+.sc-lang{font-family:var(--head);font-size:13px;font-weight:600;color:var(--navy);background:var(--white);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+
+/* ---- buttons ---- */
+.game .sc-btn{display:inline-block;font-family:var(--head);font-weight:600;font-size:14px;line-height:1.2;color:var(--white);background:var(--teal);border:0;border-radius:6px;padding:8px 14px;margin:2px;cursor:pointer;text-decoration:none}
+.game .sc-btn:hover{background:var(--navy);color:var(--white)}
+.game .sc-banner .sc-btn{background:var(--white);color:var(--navy)}
+.game .sc-banner .sc-btn:hover{background:var(--orange);color:var(--navy)}
+.game .sc-btn-orange{background:var(--orange);color:var(--navy)}
+.game .sc-btn-orange:hover{background:var(--orange-hover);color:var(--navy)}
+.game .sc-btn-ghost{background:transparent;color:var(--white);box-shadow:inset 0 0 0 2px var(--white)}
+.game .sc-btn-ghost:hover{background:var(--white);color:var(--navy)}
+.game .sc-btn-small{font-size:12px;padding:5px 9px;margin:0 0 0 auto}
+.game .sc-btn:disabled{opacity:.55;cursor:default}
+.game .sc-btn:focus-visible, .game .sc-x:focus-visible, .game .sc-tab:focus-visible, .sc-card button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+/* ---- chips, small text ---- */
+.sc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sc-chip{display:inline-block;font-family:var(--head);font-size:12px;font-weight:600;line-height:1.3;color:var(--navy);background:var(--pale);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.sc-chip-teal{background:var(--teal);border-color:var(--teal);color:var(--white)}
+.sc-chip-orange{background:var(--orange);border-color:var(--orange);color:var(--navy)}
+.sc-fb{display:inline-block;margin-left:6px;padding:0 5px;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--navy);background:var(--pale);border:1px solid var(--line);border-radius:4px;vertical-align:middle}
+.sc-when{font-weight:500;font-size:12px;color:var(--ink-soft)}
+.sc-hint{font-size:12.5px;color:var(--ink-soft);margin:4px 0}
+.sc-note{font-size:13px;color:var(--ink-soft);margin:8px 12px}
+.sc-due{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;font-size:11px;font-weight:700;line-height:18px;text-align:center;color:var(--navy);background:var(--orange);border-radius:9px}
+.sc-due[hidden]{display:none}
+
+/* ---- floating panels ---- */
+/* the two token groups (1, 2, 3 and x) sit at the top left of the page; with the banner above them they would cover its label */
+body.sc-active .counter, body.sc-active .xcounter{top:200px !important}
+#scpanel{top:300px;max-height:calc(100vh - 340px)}
+.sc-panel{position:fixed;z-index:20;top:200px;left:24px;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 250px);display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:12px;box-shadow:var(--shadow-strong);overflow:hidden;font-family:var(--head);color:var(--ink);text-align:left}
+.sc-panel[hidden]{display:none}
+.sc-gm{left:max(12px,calc(100vw - 620px));width:min(600px,calc(100vw - 24px));border-top-color:var(--orange)}
+.sc-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px 9px 14px;background:var(--navy);cursor:move}
+.sc-gm .sc-panel-head{background:var(--teal)}
+.sc-panel-head h2{margin:0;font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--white)}
+.game .sc-x{font-family:var(--head);font-size:22px;line-height:1;color:var(--white);background:transparent;border:0;padding:2px 8px;cursor:pointer;border-radius:6px}
+.game .sc-x:hover{background:var(--orange);color:var(--navy)}
+.sc-body{overflow:auto;padding:12px 16px 16px;font-size:14px;line-height:1.5}
+.sc-title{margin:0 0 2px;font-size:20px;color:var(--navy)}
+.sc-sub{margin:0 0 6px;color:var(--ink-soft)}
+.sc-h{margin:16px 0 4px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.sc-body p, .sc-modal-body p{margin:6px 0;white-space:pre-line}
+.sc-read{border-left:4px solid var(--teal);padding-left:10px}
+.sc-start{background:var(--pale);border-left:4px solid var(--orange);padding:8px 10px;border-radius:4px;font-weight:600;color:var(--navy)}
+.sc-orgname{font-weight:700;color:var(--navy)}
+.sc-kv{display:grid;grid-template-columns:96px 1fr;gap:2px 10px;margin:4px 0}
+.sc-k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.sc-v{white-space:pre-line}
+.sc-list{margin:4px 0;padding-left:20px}
+.sc-list li{margin:3px 0;white-space:pre-line}
+.sc-foot{margin-top:18px;font-size:12px;color:var(--ink-soft)}
+.sc-lead{font-weight:600;color:var(--navy)}
+
+/* tabs of the Incident Master panel */
+.sc-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--line);margin:-4px 0 10px}
+.game .sc-tab{font-family:var(--head);font-size:13px;font-weight:600;color:var(--navy);background:transparent;border:0;border-bottom:3px solid transparent;padding:6px 10px;margin-bottom:-2px;cursor:pointer}
+.game .sc-tab:hover{color:var(--teal)}
+.game .sc-tab.on{border-bottom-color:var(--orange);color:var(--navy)}
+
+/* story: one section per phase */
+.sc-phase{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--white)}
+.sc-phase summary{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:8px 10px;cursor:pointer;list-style:none}
+.sc-phase summary::-webkit-details-marker{display:none}
+.sc-phase summary::before{content:"\25B8";color:var(--teal)}
+.sc-phase[open] summary::before{content:"\25BE"}
+.sc-phase.revealed{border-left:5px solid var(--orange)}
+.sc-phase.addon{margin-left:18px}
+.sc-phase-name{font-weight:700;color:var(--navy)}
+.sc-phase-card{color:var(--ink-soft);font-size:13px}
+.sc-state{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:var(--pale);border-radius:4px;padding:2px 7px}
+.sc-state.on{background:var(--teal);color:var(--white)}
+.sc-state.due{background:var(--orange);color:var(--navy)}
+.sc-phase-body{padding:0 12px 12px}
+.sc-time{font-weight:600;color:var(--teal)}
+.sc-find, .sc-inj, .sc-art{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:6px 0;background:var(--pale)}
+.sc-find.done{border-left:5px solid var(--teal)}
+.sc-find-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.sc-find-head .sc-state{margin-left:0}
+.sc-find p, .sc-inj p, .sc-art p{margin:4px 0}
+.sc-inj.due{border-left:5px solid var(--orange);background:var(--white)}
+.sc-inj.played{opacity:.75}
+.sc-art.released{border-left:5px solid var(--teal);background:var(--white)}
+.sc-effect{color:var(--navy)}
+.sc-pre{margin:8px 0;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45;white-space:pre-wrap;word-break:break-word;color:var(--white);background:var(--navy);border-radius:8px;overflow:auto}
+
+/* ---- text-only inject / starting condition card ---- */
+.sc-textcard{box-sizing:border-box;width:260px;max-width:100%;margin:8px auto;padding:16px 16px 18px;text-align:left;color:var(--white);background:var(--navy);border:3px solid var(--teal);border-radius:14px;box-shadow:var(--shadow)}
+.sc-textcard-tag{display:inline-block;font-family:var(--head);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);background:var(--orange);border-radius:4px;padding:2px 8px}
+.sc-textcard h3{margin:10px 0 6px;font-family:var(--head);font-size:18px;line-height:1.25;color:var(--white)}
+.sc-textcard p{margin:6px 0 0;font-family:var(--head);font-size:14px;line-height:1.45;white-space:pre-line;color:var(--white)}
+
+/* ---- toast ---- */
+.sc-toast{position:fixed;left:50%;bottom:24px;z-index:1100;max-width:min(520px,calc(100vw - 32px));transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:10px 16px;font-family:var(--head);font-size:14px;font-weight:600;color:var(--navy);background:var(--orange);border-radius:8px;box-shadow:var(--shadow-strong);transition:opacity .2s,transform .2s}
+.sc-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---- modal ---- */
+body.sc-modal-open{overflow:hidden}
+.sc-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(11,38,65,.72)}
+.sc-modal-box{display:flex;flex-direction:column;width:min(560px,100%);max-height:calc(100vh - 32px);background:var(--white);border-radius:14px;border-top:5px solid var(--orange);box-shadow:var(--shadow-strong);font-family:var(--head);color:var(--ink);text-align:left}
+.sc-modal-box.sc-soft{border-top-color:var(--teal)}
+.sc-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 10px 18px;background:var(--navy);border-radius:9px 9px 0 0}
+.sc-modal-head h2{margin:0;font-size:17px;font-weight:700;color:var(--white)}
+.sc-modal-body{overflow:auto;padding:14px 18px 18px;font-size:14px;line-height:1.5}
+.sc-modal-body code{font-size:12.5px;background:var(--pale);border-radius:4px;padding:1px 5px;color:var(--navy)}
+.sc-err li{color:var(--navy)}
+.sc-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.sc-handout{width:min(760px,100%)}
+
+/* ---- picker ---- */
+.sc-picker{width:min(1120px,100%)}
+.sc-picker-bar{display:flex;justify-content:flex-end}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;margin-top:10px}
+.sc-card{--acc:var(--teal);height:520px;perspective:1400px}
+.sc-card.sc-orange{--acc:var(--orange)}
+.sc-card.sc-navy{--acc:var(--navy)}
+.sc-card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s ease}
+.sc-card.flipped .sc-card-inner{transform:rotateY(180deg)}
+.sc-face{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;border-radius:14px;box-shadow:var(--shadow);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.sc-front{background:var(--white);border:1px solid var(--line);border-top:6px solid var(--acc);cursor:pointer}
+.sc-cover{flex:0 0 auto;aspect-ratio:4/3;background:linear-gradient(135deg,var(--navy),var(--teal))}
+.sc-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.sc-card-main{display:flex;flex-direction:column;flex:1;padding:12px 14px 14px;min-height:0}
+.sc-card-main h3{margin:0 0 2px;font-size:18px;line-height:1.25;color:var(--navy)}
+.sc-teaser{margin:6px 0;color:var(--ink);font-size:14px;white-space:normal}
+.sc-card-main .sc-chips{margin-top:auto}
+.sc-flip{align-self:flex-start;margin:6px 0 0}
+.sc-backface{transform:rotateY(180deg);background:var(--navy);color:var(--white);border-top:6px solid var(--acc)}
+.sc-back-body{flex:1;overflow:auto;padding:14px 16px 6px;font-size:13.5px;line-height:1.5}
+.sc-back-body h3{margin:0 0 8px;font-size:18px;color:var(--white)}
+.sc-back-body .sc-h{color:var(--orange)}
+.sc-back-body .sc-read{border-left-color:var(--orange)}
+.sc-back-body .sc-chip{color:var(--navy)}
+.sc-back-body p{white-space:pre-line}
+.sc-backface .sc-actions{margin:0;padding:10px 16px 14px}
+
+/* ---- present mode: nothing of the Incident Master on the shared screen ---- */
+body.sc-present #gmpanel, body.sc-present #dm_solution, body.sc-present #dm_addonsolution, body.sc-present #gmnotes, body.sc-present #sc-btn-gm,
+body.sc-present #addonbuttonSolution, body.sc-present #solution button[onclick^="solutiontoggle"], body.sc-present #solution button[onclick^="notestoggle"]{display:none !important}
+
+/* ---- phones: the panels join the page flow, like the engine's own panels ---- */
+@media (max-width:767px){
+  .sc-panel{position:static !important;width:auto !important;max-height:none;margin:16px var(--gutter)}
+  .sc-panel-head{cursor:default}
+  .sc-body{overflow:visible}
+  .sc-card{height:540px}
+  .sc-modal{padding:8px}
+  .sc-banner{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sc-card-inner, .sc-toast{transition:none}
+}

@@ -6,6 +6,8 @@
   deck selector reduced to Core V3.1, Core V3.1 + Wildcard Group expansion and (30 November 2026) the MEGA Deck + Wildcard Group expansion; labels use the BHIS Visual Guide v6
   terms; Google Fonts replaced by self-hosted Archivo and Source Serif 4. See MODIFICATIONS.md in the site root.
   20 October 2026: visit statistics with Plausible (assets/wg-analytics.js), no change to the game engine.
+  1 December 2026: scenario library, scenario loader, briefing and Incident Master panels (scenario-*.js, scenario.css, scenarios/), engine fixes for the add-on cards
+  (flipBackAddOn here, addICCustom in card-script.js) and a dice event (dice-script.js). See MODIFICATIONS.md, items 31 to 38.
   Backdoors & Breaches is the property of Black Hills InfoSec.
 -->
 <html lang="en">
@@ -33,6 +35,7 @@
   <link href="lightbox.css" rel="stylesheet" />
   <link rel="stylesheet" href="../../assets/wildcard.css?v=20261020c">
   <link rel="stylesheet" href="wildcard-game.css?v=20261020c">
+  <link rel="stylesheet" href="scenario.css?v=20261201">
 <!-- Privacy-friendly analytics by Plausible: EU-hosted, no cookies, no personal data. Pageviews and the game events: assets/wg-analytics.js -->
 <script async src="https://plausible.io/js/pa-fK-lOytgH4EuVhp2lE8GB.js"></script>
 <script>
@@ -60,6 +63,10 @@
    <a class="tb-home" href="../../index.html">&larr; Wildcard Group game home</a>
    <div id="version">Deck: </div><div id="date">Rev. date: </div>
       <button id="deckselectoropen" class="open-button" onclick="opendeckselector()">Choose deck</button>
+      <!-- Wildcard Group, 1 December 2026: scenario library (App/scenario-ui.js). A local file never leaves the browser. -->
+      <button id="scenarioselectoropen" class="open-button" type="button" aria-haspopup="dialog">Choose scenario</button>
+      <button id="scenariofileopen" class="open-button" type="button">Load your own scenario</button>
+      <input type="file" id="scenariofile" accept=".json,application/json" hidden>
    <!-- opens in a new tab, so a game in progress is not lost -->
    <a class="tb-how" href="../../index.html#how" target="_blank" rel="noopener">How to play</a>
   </div>
@@ -77,6 +84,10 @@
       </div>
   </div>
   </div>
+
+  <!-- Wildcard Group, 1 December 2026: banner while a scenario is loaded (filled by App/scenario-ui.js) -->
+  <div id="scbanner" class="sc-banner" hidden></div>
+
   <div id="solution">
     <span class="ic-label">Incident Captain controls:</span>
     <button onclick="diceboxtoggle()"> D20</button>
@@ -86,7 +97,14 @@
     <button onclick="injectstoggle()"> Injects</button>
     <button id="consultantButton" onclick="consultantToggle()"> Consultants </button>
     |
-  
+    <!-- Wildcard Group, 1 December 2026: only visible while a scenario is loaded -->
+    <span id="sc-controls" hidden>
+      <button id="sc-btn-brief" type="button">Briefing</button>
+      <button id="sc-btn-gm" type="button">Incident Master <span id="sc-due" class="sc-due" hidden></span></button>
+      <button id="sc-btn-present" type="button" aria-pressed="false">Present mode</button>
+      |
+    </span>
+
   
     <button onclick="solutiontoggle()"> Solution</button>
     <button id="addonbuttonSolution" onclick="addonsolutiontoggle()">Add-On Solution</button>
@@ -287,6 +305,17 @@
     </div>
 </div> -->
   
+  <!-- Wildcard Group, 1 December 2026: scenario panels (filled by App/scenario-ui.js). The markup is here, before
+       ui-script.js runs, so the panels can be dragged like the other panels. -->
+  <div id="scpanel" class="sc-panel" hidden role="region" aria-label="Scenario briefing">
+    <div id="scpanelheader" class="sc-panel-head"><h2>Briefing</h2><button type="button" class="sc-x" data-close="scpanel" aria-label="Close briefing">&times;</button></div>
+    <div id="scpanelbody" class="sc-body"></div>
+  </div>
+  <div id="gmpanel" class="sc-panel sc-gm" hidden role="region" aria-label="Incident Master panel">
+    <div id="gmpanelheader" class="sc-panel-head"><h2>Incident Master</h2><button type="button" class="sc-x" data-close="gmpanel" aria-label="Close Incident Master panel">&times;</button></div>
+    <div id="gmpanelbody" class="sc-body"></div>
+  </div>
+
       <!-- FLIP SCRIPT-->
       <script type="text/javascript" src="flip-script.js"></script>
   
@@ -383,6 +412,10 @@
   <script type="text/javascript" src="ui-script.js"></script>
   <script type="text/javascript" src="ui-builder.js"></script>
   <script type="text/javascript" src="deck-script.js"></script>
+  <!-- Wildcard Group, 1 December 2026: scenario library, loader and Incident Master panel -->
+  <script type="text/javascript" src="scenario-validate.js?v=20261201"></script>
+  <script type="text/javascript" src="scenario-core.js?v=20261201"></script>
+  <script type="text/javascript" src="scenario-ui.js?v=20261201"></script>
   <!-- Wildcard Group: moving wave bundle in the two bands (falls back to the static bands) -->
   <script type="text/javascript" src="wildcard-bands.js?v=20261020c"></script>
 
@@ -461,7 +494,10 @@ backs.forEach((c) =>
 
 //ADD-ON FLIP
 function flipBackAddOn() {
-const addonbacks = document.querySelectorAll('[class^="cards__single_"]');
+// Wildcard Group (1 December 2026): the add-on cards have the class "cards__single1" or "cards__single2"
+// (no underscore), so the original selector '[class^="cards__single_"]' matched nothing and "Flip Add-On Cards"
+// did nothing. Select the cards inside the four add-on rows instead.
+const addonbacks = document.querySelectorAll('#addIC > div, #addPE > div, #addCE > div, #addPER > div');
 
 addonbacks.forEach((xc) =>
 {

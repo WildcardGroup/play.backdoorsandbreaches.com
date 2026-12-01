@@ -4,6 +4,7 @@
 // Modified by Wildcard Group (18 October 2026): deck loader limited to Core V3.1 and
 // Core V3.1 + Wildcard Group expansion, ?deck= URL parameter, attribution text. See MODIFICATIONS.md.
 // Modified by Wildcard Group (30 November 2026): the MEGA Deck + Wildcard Group expansion added.
+// Modified by Wildcard Group (1 December 2026): initDeck() calls the scenario loader (?scenario=) after rando().
 //
 
 //UI Elements
@@ -117,5 +118,8 @@ function opendeckselector() {
     await(loaddeck());
     initCardList();
     rando();
+    // Wildcard Group, 1 December 2026: a ?scenario=<id> in the URL loads that scenario after the random cards are set
+    // (rando() also clears the add-on cards, so the scenario has to come last). See App/scenario-core.js.
+    if (window.BBScenario && window.BBScenario.boot) { await window.BBScenario.boot(); }
   }
   

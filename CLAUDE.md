@@ -19,3 +19,10 @@ A GPLv3 fork of BHIS's play.backdoorsandbreaches.com; the repository root is the
   of the expansion and must stay identical to their branch `ICS-OT-V1.1`.
 - Raise `DECK_DATA_VERSION` in `App/deck-script.js` whenever a `carddb.json` changes, and add `?v=` to a changed card image in `carddb.json`.
 - Card text comes from the shared card sheet; compare a card image with it before it goes live.
+
+## Scenarios (December 2026)
+- The game can load ready-made scenarios (picker, "Load your own scenario", Incident Master panel): `App/scenario-core.js` (loader), `App/scenario-ui.js`, `App/scenario-validate.js`, `App/scenario.css`; schemas in `schema/`.
+- Source of truth is the private scenario library, a sibling folder `../bnb-scenarios` (`--library` or `BNB_SCENARIOS_LIBRARY` say otherwise). `python3 tools/build_scenarios.py` publishes only `classification: public` + `status: approved`, and of those only picker data, briefing and card selection, into `App/scenarios/`. Never copy a master layer, a client scenario or a client name into this repository. The client-name denylist lives in the library (`denylist.txt`), not here.
+- After the library changes: run the build, then `python3 tools/build_scenarios.py --check`; tests: `python3 tools/test_build_scenarios.py`.
+- `tools/make_cover.py` draws covers (4:3, no text, brand colours). Card art of BHIS and partner decks is never used in covers or PDFs.
+- Do not commit demo scenarios. `App/scenarios/` in a commit holds only what Tom approved for publication.
