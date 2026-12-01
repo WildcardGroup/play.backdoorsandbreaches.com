@@ -18,10 +18,17 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const MASTER_KEYS = ['injects', 'artifacts', 'debrief', 'facilitator', 'human_indicators', 'attack'];
 const MIN_LEN = 30;
 
+// Running text only: card references (decks/...png) and card names are in the deck files by design, so a needle needs
+// at least four spaces (a sentence), not just length.
+function isProse(t) { return t.length >= MIN_LEN && (t.match(/ /g) || []).length >= 4 && !/^decks\//.test(t); }
+
 function strings(v, out = []) {
-  if (typeof v === 'string') { if (v.length >= MIN_LEN) out.push(v); }
+  if (typeof v === 'string') { if (isProse(v)) out.push(v); }
   else if (Array.isArray(v)) v.forEach((x) => strings(x, out));
-  else if (v && typeof v === 'object') Object.values(v).forEach((x) => strings(x, out));
+  else if (v && typeof v === 'object') {
+    if (typeof v.ref === 'string' && 'name' in v) return out;   // a card reference: its name is in the deck files by design
+    Object.values(v).forEach((x) => strings(x, out));
+  }
   return out;
 }
 
@@ -49,12 +56,16 @@ export function scanSite(siteDir, library) {
     if (j.procedures && j.procedures.rationale) strings(j.procedures.rationale).forEach((s) => needles.push({ id: it.id, what: 'master rationale', s }));
     if (!publicIds.has(it.id)) strings(j).forEach((s) => needles.push({ id: it.id, what: 'non-public scenario', s }));
   }
+  // a sentence that two or more scenarios share (the standard rules line, say) is boilerplate, not the text of one scenario
+  const count = new Map();
+  for (const it of items) strings(it.json).forEach((t) => count.set(t, new Set([...(count.get(t) || []), it.id])));
+  const unique = needles.filter((n) => count.get(n.s).size === 1);
   const hits = [];
   for (const f of walk(siteDir)) {
     const rel = f.slice(siteDir.length + 1);
     if (/\.(png|jpe?g|webp|gif|ico|woff2?|ttf|mp4|pdf)$/i.test(f)) continue;
     const text = readFileSync(f, 'utf8');
-    for (const n of needles) {
+    for (const n of unique) {
       if (text.includes(n.s)) hits.push({ file: rel, id: n.id, what: n.what });
       // the same text as JSON-escaped string (a quote or newline inside it)
       else if (text.includes(JSON.stringify(n.s).slice(1, -1))) hits.push({ file: rel, id: n.id, what: n.what });
