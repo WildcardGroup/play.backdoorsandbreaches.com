@@ -163,7 +163,7 @@
     var label = el('span', 'sc-banner-label', 'Scenario:');
     var title = rt('strong', m.meta.title, 'sc-banner-title');
     add(b, label, title);
-    if (S.source === 'local') b.appendChild(el('span', 'sc-chip sc-chip-orange', 'Local file: nothing is uploaded or saved'));
+    if (S.source === 'team') b.appendChild(el('span', 'sc-chip sc-chip-orange', 'TEAM: not for a shared screen'));
     var cl = m.meta.classification;
     if (cl && cl !== 'public') b.appendChild(el('span', 'sc-chip sc-chip-orange', cl.toUpperCase() + ': not for a shared screen'));
     if (m.kind === 'public') b.appendChild(el('span', 'sc-chip', 'Briefing and cards'));
@@ -177,8 +177,11 @@
     }
     var reset = el('button', 'sc-btn', 'Reset');
     reset.type = 'button';
-    reset.title = 'Leave the scenario and start a normal game';
-    reset.addEventListener('click', BB.reset);
+    reset.title = S.source === 'team' ? 'Leave the scenario. The page reloads, so the team scenarios lock again' : 'Leave the scenario and start a normal game';
+    reset.addEventListener('click', function () {
+      if (S.source === 'team' && !root.confirm('Reset reloads the page, so the team scenarios lock again and you need the team phrase to open one. Continue?')) return;
+      BB.reset();
+    });
     b.appendChild(el('span', 'sc-banner-dot', '·'));
     b.appendChild(reset);
   }
@@ -300,7 +303,7 @@
     var m = S.model;
     if (!m.master) {
       add(body, el('p', 'sc-lead', 'This is a public scenario: the briefing and the card selection. The Incident Master layer (what each card means, what every detection finds, planned injects, handouts, debrief) is not part of it.'),
-              el('p', null, 'If you have the full scenario file, choose "Load your own scenario". The file stays in your browser.'));
+              el('p', null, 'The team has the full version of this scenario under "Choose scenario", tab "Team".'));
       var ex = m.sel.excluded.filter(function (x) { return x.why; });
       if (ex.length) { body.appendChild(heading('If the team asks for')); body.appendChild(bullets(ex, function (x) { return el('span', null, x.card.name + ': ' + BB.text(x.why)); })); }
       return;
@@ -500,20 +503,30 @@
     }).then(function (j) { indexData = j; return j; });
   }
 
+  var COVER_OK = /^data:image\/webp;base64,[A-Za-z0-9+\/=]+$/;
+
+  // Two tabs: the public library (scenarios/index.json) and the team scenarios (one encrypted file, App/scenario-team.js).
   function openPicker() {
     var m = modal('Choose a scenario', 'sc-picker');
+    var tabs = el('div', 'sc-tabs');
+    tabs.setAttribute('role', 'tablist');
+    var tPub = el('button', 'sc-tab on', 'Library'), tTeam = el('button', 'sc-tab', 'Team 🔒');
+    [tPub, tTeam].forEach(function (t) { t.type = 'button'; t.setAttribute('role', 'tab'); });
+    add(tabs, tPub, tTeam);
     var bar = el('div', 'sc-picker-bar');
-    var intro = el('p', 'sc-hint', 'Each card is a ready-made incident. Click a card to read the briefing, then press Play: the game loads the right deck, the four attack cards and the four established detections.');
+    var intro = el('p', 'sc-hint');
     var grid = el('div', 'sc-grid');
-    add(m.body, bar, intro, grid);
-    grid.appendChild(el('p', null, 'Loading the library...'));
-    loadIndex().then(function (idx) {
-      var list = (idx.scenarios || []).slice();
-      empty(grid);
-      if (!list.length) {
-        grid.appendChild(el('p', 'sc-lead', 'No public scenarios yet. You can still load a scenario file of your own: it stays in your browser.'));
-        return;
-      }
+    add(m.body, tabs, bar, intro, grid);
+
+    function select(which) {
+      tPub.classList.toggle('on', which === 'pub'); tTeam.classList.toggle('on', which === 'team');
+      tPub.setAttribute('aria-selected', which === 'pub' ? 'true' : 'false'); tTeam.setAttribute('aria-selected', which === 'team' ? 'true' : 'false');
+      empty(bar); empty(grid); empty(intro);
+      if (which === 'pub') showLibrary(); else showTeam();
+    }
+
+    // entries: index-like objects; draws a language choice and the cards
+    function fill(list) {
       var langs = [];
       list.forEach(function (s) { (s.languages || []).forEach(function (l) { if (langs.indexOf(l) < 0) langs.push(l); }); });
       var lang = BB.defaultLang(langs);
@@ -526,13 +539,92 @@
       }
       function draw() {
         empty(grid);
-        list.sort(function (a, b) { return (a.order || 0) - (b.order || 0) || (a.id < b.id ? -1 : 1); });
+        list.sort(function (a, b) { return (a.order || 100) - (b.order || 100) || (a.id < b.id ? -1 : 1); });
         list.forEach(function (s) { grid.appendChild(pickerCard(s, lang, m)); });
       }
       draw();
-    }).catch(function (e) {
-      empty(grid);
-      grid.appendChild(el('p', 'sc-lead', 'The scenario library could not be loaded (' + (e.message || e) + ').'));
+    }
+
+    function showLibrary() {
+      intro.textContent = 'Each card is a ready-made incident. Click a card to read the briefing, then press Play: the game loads the right deck, the four attack cards and the four established detections.';
+      grid.appendChild(el('p', null, 'Loading the library...'));
+      loadIndex().then(function (idx) {
+        var list = (idx.scenarios || []).slice();
+        empty(grid);
+        if (!list.length) { grid.appendChild(el('p', 'sc-lead', 'No public scenarios yet.')); return; }
+        fill(list);
+      }).catch(function (e) {
+        empty(grid);
+        grid.appendChild(el('p', 'sc-lead', 'The scenario library could not be loaded (' + (e.message || e) + ').'));
+      });
+    }
+
+    function showTeam() {
+      var T = root.BBTeam;
+      if (T && T.isUnlocked()) return showTeamCards();
+      intro.textContent = 'The team scenarios are for the Wildcard Group team: the whole library, with the master layer, also the concepts and the client scenarios. They are encrypted on this site and open in your browser with the team phrase. Nothing is stored: a reload locks them again.';
+      var box = el('div', 'sc-unlock');
+      var lab = el('label', null, 'Team phrase');
+      var input = document.createElement('input');
+      input.type = 'password'; input.id = 'sc-team-phrase'; input.className = 'sc-input';
+      input.autocomplete = 'off'; input.spellcheck = false; input.setAttribute('autocapitalize', 'off'); input.setAttribute('autocorrect', 'off');
+      lab.setAttribute('for', 'sc-team-phrase');
+      var go = el('button', 'sc-btn sc-btn-orange', 'Unlock');
+      go.type = 'button';
+      var msg = el('p', 'sc-unlock-msg');
+      msg.setAttribute('role', 'alert');
+      add(box, lab, input, go, msg);
+      grid.appendChild(box);
+      var busy = false;
+      function submit() {
+        if (busy) return;
+        var phrase = input.value;
+        busy = true; go.disabled = true; msg.textContent = 'Opening...'; msg.className = 'sc-unlock-msg';
+        T.unlock(phrase).then(function () {
+          input.value = '';
+          select('team');
+        }, function (e) {
+          msg.textContent = (e && e.message) || 'The team scenarios could not be opened.';
+          msg.className = 'sc-unlock-msg bad';
+          if (e && e.code === 'phrase') { input.value = ''; }
+          input.focus();
+        }).then(function () { busy = false; go.disabled = false; phrase = null; });
+      }
+      go.addEventListener('click', submit);
+      input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); submit(); } });
+      setTimeout(function () { input.focus(); }, 0);
+    }
+
+    function showTeamCards() {
+      var items = root.BBTeam.list();
+      intro.textContent = items.length + ' team scenarios, unlocked in this page only. Not for a shared screen: use Present mode when the room can see your screen.';
+      var lock = el('button', 'sc-btn sc-btn-ghost', 'Lock again');
+      lock.type = 'button';
+      lock.addEventListener('click', function () { root.BBTeam.lock(); select('team'); });
+      bar.appendChild(lock);
+      var list = items.map(function (it) {
+        var j = it.json || {}, meta = j.meta || {}, pr = j.presentation || {};
+        return { id: String(it.id || j.id), version: j.version || '', title: meta.title, subtitle: meta.subtitle, teaser: pr.teaser, cover_alt: pr.cover_alt,
+                 accent: pr.accent, order: pr.order, deck: meta.deck, languages: meta.languages || ['en'], duration_minutes: meta.duration_minutes,
+                 difficulty: meta.difficulty, coverUri: (typeof it.cover === 'string' && COVER_OK.test(it.cover)) ? it.cover : null,
+                 team: { json: j, status: meta.status, classification: meta.classification } };
+      });
+      fill(list);
+    }
+
+    tPub.addEventListener('click', function () { select('pub'); });
+    tTeam.addEventListener('click', function () { select('team'); });
+    select('pub');
+  }
+
+  function playTeam(s, m) {
+    if (typeof root.turn !== 'undefined' && root.turn < 10 && !root.confirm('A game is already in progress. The scenario starts a new game. Continue?')) return;
+    m.close();
+    BB.loadTeam(s.team.json).then(function (res) {
+      if (!res.ok) showReport(res);
+      else if (res.warnings.length) showReport({ title: 'Scenario loaded, with notes', errors: [], warnings: res.warnings, soft: true });
+    }, function (e) {
+      showReport({ title: 'The scenario could not be loaded', errors: [{ path: s.id, msg: String(e && e.message || e) }], warnings: [] });
     });
   }
 
@@ -542,9 +634,10 @@
     var inner = el('div', 'sc-card-inner');
     var front = el('div', 'sc-face sc-front');
     var cover = el('div', 'sc-cover');
-    if (s.cover) {
+    if (s.team && !s.coverUri) cover.classList.add('sc-cover-none');
+    if (s.cover || s.coverUri) {
       var img = el('img');
-      img.src = 'scenarios/' + s.cover + '?v=' + encodeURIComponent(s.version);
+      img.src = s.coverUri || ('scenarios/' + s.cover + '?v=' + encodeURIComponent(s.version));
       img.alt = P(s.cover_alt).text;
       img.loading = 'lazy';
       img.addEventListener('error', function () { img.remove(); });
@@ -558,7 +651,12 @@
     var c = [];
     if (s.duration_minutes) c.push(s.duration_minutes + ' min');
     if (s.difficulty) { var d = el('span', 'sc-chip sc-chip-teal', dots(s.difficulty)); d.title = 'Level ' + s.difficulty + ' of 5'; d.setAttribute('aria-label', 'Level ' + s.difficulty + ' of 5'); c.push(d); }
-    c.push(BB.DECK_NAMES[s.deck] || s.deck);
+    c.push(BB.DECK_NAMES[s.deck] || s.deck || '');
+    if (s.team) {
+      var st = s.team.status, cl = s.team.classification;
+      if (st && st !== 'approved') c.push(el('span', 'sc-chip sc-chip-orange', String(st).toUpperCase()));
+      if (cl && cl !== 'public') c.push(el('span', 'sc-chip sc-chip-orange', String(cl).toUpperCase()));
+    }
     var cw = el('div', 'sc-chips');
     c.forEach(function (x) { cw.appendChild(typeof x === 'string' ? el('span', 'sc-chip', x) : x); });
     main.appendChild(cw);
@@ -573,6 +671,7 @@
     var play = el('button', 'sc-btn sc-btn-orange', 'Play');
     play.type = 'button';
     play.addEventListener('click', function () {
+      if (s.team) { playTeam(s, m); return; }
       root.location.href = root.location.pathname + '?deck=' + encodeURIComponent(s.deck) + '&scenario=' + encodeURIComponent(s.id);
     });
     var again = el('button', 'sc-btn sc-btn-ghost', 'Back');
@@ -594,11 +693,12 @@
     setFlipped(false);
     function loadBriefing() {
       backBody.appendChild(el('p', null, 'Loading the briefing...'));
-      fetch('scenarios/' + s.public_file + '?v=' + encodeURIComponent(s.version), { cache: 'no-cache' })
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      (s.team ? Promise.resolve(s.team.json) : fetch('scenarios/' + s.public_file + '?v=' + encodeURIComponent(s.version), { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }))
         .then(function (j) {
+          j.scene = j.scene || {}; j.meta = j.meta || {};
           empty(backBody);
-          var langs = j.meta.languages;
+          var langs = j.meta.languages || ['en'];
           function R(tag, obj, cls) { return rtIn(tag, obj, cls, lang, langs); }
           backBody.appendChild(el('h3', null, P(s.title).text));
           if (j.scene.lead_in) backBody.appendChild(R('p', j.scene.lead_in, 'sc-read'));
@@ -625,24 +725,6 @@
     front.addEventListener('click', function (ev) { if (ev.target.closest('button')) return; setFlipped(true); });
     again.addEventListener('click', function () { setFlipped(false); });
     return card;
-  }
-
-  // ---- a file chosen on this computer ---------------------------------------------------------------------------------
-  function wireFile() {
-    var open = $id('scenariofileopen'), input = $id('scenariofile');
-    open.addEventListener('click', function () {
-      if (typeof root.turn !== 'undefined' && root.turn < 10 && !root.confirm('A game is already in progress. The scenario’s roll counter starts when you load it. Continue?')) return;
-      input.click();
-    });
-    input.addEventListener('change', function () {
-      var f = input.files && input.files[0];
-      input.value = '';
-      if (!f) return;
-      BB.loadFile(f).then(function (res) {
-        if (!res.ok) showReport(res);
-        else if (res.warnings.length) showReport({ title: 'Scenario loaded, with notes', errors: [], warnings: res.warnings, soft: true });
-      });
-    });
   }
 
   // ---- wiring ------------------------------------------------------------------------------------------------------
@@ -685,7 +767,6 @@
 
   function init() {
     $id('scenarioselectoropen').addEventListener('click', openPicker);
-    wireFile();
     $id('sc-btn-brief').addEventListener('click', function () { togglePanel('scpanel'); });
     $id('sc-btn-gm').addEventListener('click', function () { togglePanel('gmpanel'); });
     $id('sc-btn-present').addEventListener('click', function () { setPresent(!document.body.classList.contains('sc-present')); });

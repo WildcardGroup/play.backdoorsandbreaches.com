@@ -10,8 +10,7 @@
 //   engine's pools, because the pools drop every card whose name occurred before (28 cards in the MEGA deck).
 // - The card type must match the slot (initial, pivot, c2, persist, procedure, inject, consultant).
 // - All text is plain text: it is set with textContent (a small **bold** parser builds <strong> nodes). A scenario file is
-//   untrusted input, also the one a visitor chooses on their own computer. A local file is read with FileReader: nothing is
-//   uploaded and nothing is stored.
+//   untrusted input, also the one that comes out of the team bundle. Nothing is uploaded and nothing is stored.
 // - The loader runs after rando(), because rando() clears the add-on cards.
 (function (root) {
   'use strict';
@@ -527,7 +526,7 @@
   function toast(msg) { emit('toast', { msg: msg }); }
 
   // ---- loading ----------------------------------------------------------------------------------------------------
-  // json: parsed scenario. opts.source 'library' or 'local'. Resolves with {ok, errors, warnings, needDeck}
+  // json: parsed scenario. opts.source 'library' or 'team'. Resolves with {ok, errors, warnings, needDeck}
   function load(json, opts) {
     opts = opts || {};
     return validateScenario(json).then(function (v) {
@@ -538,33 +537,37 @@
         var title = res.needDeck
           ? 'This scenario needs the deck "' + (DECK_NAMES[res.needDeck] || res.needDeck) + '"'
           : 'This scenario does not fit the loaded deck';
-        // only a scenario of the library can be opened again with the right deck; a local file has to be chosen again
+        // only a scenario of the library can be opened again by URL with the right deck (the team scenarios switch in place)
         return { ok: false, title: title, errors: res.errors, warnings: res.warnings, needDeck: res.needDeck,
                  id: opts.source === 'library' ? model.id : undefined };
       }
-      S.source = opts.source || 'local';
+      S.source = opts.source || 'library';
       apply(model, res);
       return { ok: true, errors: [], warnings: res.warnings };
     });
   }
 
-  function loadFile(file) {
-    return new Promise(function (resolveP) {
-      if (!file) return resolveP({ ok: false, title: 'No file', errors: [], warnings: [] });
-      if (file.size > 2 * 1024 * 1024) {
-        return resolveP({ ok: false, title: 'File is too large', errors: [{ path: file.name, msg: 'a scenario file is under 2 MB' }], warnings: [] });
-      }
-      var fr = new FileReader();
-      fr.onerror = function () { resolveP({ ok: false, title: 'The file could not be read', errors: [], warnings: [] }); };
-      fr.onload = function () {
-        var json;
-        try { json = JSON.parse(String(fr.result)); }
-        catch (e) { return resolveP({ ok: false, title: 'This is not a JSON file', errors: [{ path: file.name, msg: String(e.message || e) }], warnings: [] }); }
-        load(json, { source: 'local' }).then(resolveP, function (e) {
-          resolveP({ ok: false, title: 'The scenario could not be loaded', errors: [{ path: file.name, msg: String(e && e.message || e) }], warnings: [] });
-        });
-      };
-      fr.readAsText(file);
+  // A scenario of the team bundle (App/scenario-team.js), already decrypted in memory. A reload would lock it again, so a
+  // different deck is loaded in place instead of by URL.
+  function loadTeam(json) {
+    return load(json, { source: 'team' }).then(function (res) {
+      if (res.ok || !res.needDeck) return res;
+      return switchDeck(res.needDeck).then(function () { return load(json, { source: 'team' }); });
+    });
+  }
+
+  // The deck loader of the engine, run again without a page load: same steps as initDeck() (deck-script.js), after the
+  // engine's card lists were emptied. The URL gets ?deck= (without a scenario) so a reload opens the same deck.
+  function switchDeck(deck) {
+    if (!DECK_NAMES[deck]) return Promise.reject(new Error('unknown deck "' + deck + '"'));
+    try { root.localStorage.setItem('deckKey', deck); } catch (e) {}
+    try { root.history.replaceState(null, '', root.location.pathname + '?deck=' + encodeURIComponent(deck)); } catch (e) {}
+    ['proc', 'init', 'pivot', 'c2', 'persist', 'ins', 'cons'].forEach(function (n) { if (root[n] && root[n].length) root[n].length = 0; });
+    root.hasConsultants = false; root.hasAddOns = false;
+    if (root.jQuery) { root.jQuery('#version').text('Deck: '); root.jQuery('#date').text('Rev. date: '); }
+    return Promise.resolve(root.loaddeck()).then(function () {
+      root.initCardList();
+      (origs.rando || root.rando)();
     });
   }
 
@@ -601,7 +604,7 @@
     PHASES: PHASES, PHASE_NAMES: PHASE_NAMES, DECK_NAMES: DECK_NAMES, ADDON: ADDON, VERSION: VERSION,
     state: function () { return S; }, on: on, emit: emit,
     pick: pick, pickIn: pickIn, defaultLang: defaultLang, text: text, rich: rich, setLang: setLang, toast: toast,
-    load: load, loadFile: loadFile, boot: boot, reset: reset, validate: validateScenario,
+    load: load, loadTeam: loadTeam, switchDeck: switchDeck, boot: boot, reset: reset, validate: validateScenario,
     useFinding: useFinding, releaseArtifact: releaseArtifact, showArtifact: showArtifact,
     playInject: playInject, playNextDue: playNextDue, dueCount: dueCount, makeTextCard: makeTextCard,
     currentDeck: currentDeck, stripQ: stripQ

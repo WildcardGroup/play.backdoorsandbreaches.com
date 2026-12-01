@@ -32,3 +32,7 @@
 # card images rarely change: let browsers keep them for a day
 /play.backdoorsandbreaches.com-Engine-V1/App/decks/*
   Cache-Control: public, max-age=86400
+
+# the encrypted team bundle is rebuilt for each deploy: always ask the server (MODIFICATIONS.md, item 39)
+/play.backdoorsandbreaches.com-Engine-V1/App/team/bundle.json
+  Cache-Control: no-cache

@@ -35,7 +35,7 @@
   <link href="lightbox.css" rel="stylesheet" />
   <link rel="stylesheet" href="../../assets/wildcard.css?v=20261020c">
   <link rel="stylesheet" href="wildcard-game.css?v=20261020c">
-  <link rel="stylesheet" href="scenario.css?v=20261201">
+  <link rel="stylesheet" href="scenario.css?v=20261202">
 <!-- Privacy-friendly analytics by Plausible: EU-hosted, no cookies, no personal data. Pageviews and the game events: assets/wg-analytics.js -->
 <script async src="https://plausible.io/js/pa-fK-lOytgH4EuVhp2lE8GB.js"></script>
 <script>
@@ -63,10 +63,8 @@
    <a class="tb-home" href="../../index.html">&larr; Wildcard Group game home</a>
    <div id="version">Deck: </div><div id="date">Rev. date: </div>
       <button id="deckselectoropen" class="open-button" onclick="opendeckselector()">Choose deck</button>
-      <!-- Wildcard Group, 1 December 2026: scenario library (App/scenario-ui.js). A local file never leaves the browser. -->
+      <!-- Wildcard Group, 1 December 2026: scenario library (App/scenario-ui.js). The team scenarios are an encrypted file that opens in the browser with the team phrase. -->
       <button id="scenarioselectoropen" class="open-button" type="button" aria-haspopup="dialog">Choose scenario</button>
-      <button id="scenariofileopen" class="open-button" type="button">Load your own scenario</button>
-      <input type="file" id="scenariofile" accept=".json,application/json" hidden>
    <!-- opens in a new tab, so a game in progress is not lost -->
    <a class="tb-how" href="../../index.html#how" target="_blank" rel="noopener">How to play</a>
   </div>
@@ -414,8 +412,9 @@
   <script type="text/javascript" src="deck-script.js"></script>
   <!-- Wildcard Group, 1 December 2026: scenario library, loader and Incident Master panel -->
   <script type="text/javascript" src="scenario-validate.js?v=20261201"></script>
-  <script type="text/javascript" src="scenario-core.js?v=20261201"></script>
-  <script type="text/javascript" src="scenario-ui.js?v=20261201"></script>
+  <script type="text/javascript" src="scenario-core.js?v=20261202"></script>
+  <script type="text/javascript" src="scenario-team.js?v=20261202"></script>
+  <script type="text/javascript" src="scenario-ui.js?v=20261202"></script>
   <!-- Wildcard Group: moving wave bundle in the two bands (falls back to the static bands) -->
   <script type="text/javascript" src="wildcard-bands.js?v=20261020c"></script>
 

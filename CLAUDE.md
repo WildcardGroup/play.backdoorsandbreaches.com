@@ -21,8 +21,9 @@ A GPLv3 fork of BHIS's play.backdoorsandbreaches.com; the repository root is the
 - Card text comes from the shared card sheet; compare a card image with it before it goes live.
 
 ## Scenarios (December 2026)
-- The game can load ready-made scenarios (picker, "Load your own scenario", Incident Master panel): `App/scenario-core.js` (loader), `App/scenario-ui.js`, `App/scenario-validate.js`, `App/scenario.css`; schemas in `schema/`.
+- The game can load ready-made scenarios (picker with a public tab and a Team tab, Incident Master panel): `App/scenario-core.js` (loader), `App/scenario-ui.js`, `App/scenario-validate.js`, `App/scenario.css`; schemas in `schema/`.
 - Source of truth is the private scenario library, a sibling folder `../bnb-scenarios` (`--library` or `BNB_SCENARIOS_LIBRARY` say otherwise). `python3 tools/build_scenarios.py` publishes only `classification: public` + `status: approved`, and of those only picker data, briefing and card selection, into `App/scenarios/`. Never copy a master layer, a client scenario or a client name into this repository. The client-name denylist lives in the library (`denylist.txt`), not here.
 - After the library changes: run the build, then `python3 tools/build_scenarios.py --check`; tests: `python3 tools/test_build_scenarios.py`.
 - `tools/make_cover.py` draws covers (4:3, no text, brand colours). Card art of BHIS and partner decks is never used in covers or PDFs.
+- Team scenarios (every scenario of the library, with master layer) are ONE encrypted file, `App/team/bundle.json`, opened in the browser with the team phrase (`App/scenario-team.js`). It is gitignored and built right before a deploy: `node tools/build_team_bundle.mjs` (the phrase comes from 1Password by item title, never from a file, argument or log; `--phrase-stdin` is for tests). Never commit the bundle, a phrase or a decrypted scenario. Before a deploy: `node tools/verify_team_bundle.mjs --site <folder>`; after: `--url <base>`. Tests: `node --test tools/test_team_bundle.mjs`.
 - Do not commit demo scenarios. `App/scenarios/` in a commit holds only what Tom approved for publication.
