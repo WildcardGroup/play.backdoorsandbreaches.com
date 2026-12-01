@@ -189,6 +189,29 @@ class BuildTests(unittest.TestCase):
         l = self.lib(scenarios=[sc])
         self.assertFails(l, 'is missing "narrative"')
 
+    def test_briefing_must_be_complete_in_every_language(self):
+        sc = make_scenario()
+        sc['meta']['languages'] = ['en', 'nl']
+        sc['meta']['title']['nl'] = 'Titel'
+        sc['presentation']['teaser']['nl'] = 'Teaser'
+        sc['presentation']['cover_alt']['nl'] = 'Alt'
+        sc['scene']['lead_in']['nl'] = 'Inleiding'
+        sc['scene']['starting_situation']['nl'] = 'Start'
+        sc['scene']['starting_condition']['custom']['title']['nl'] = 'Start'
+        sc['scene']['starting_condition']['custom']['text']['nl'] = 'Starttekst'
+        sc['procedures']['excluded'][0]['why']['nl'] = 'Geen licentie.'
+        # the master layer stays English, and a missing effect is no briefing text either
+        l = self.lib(scenarios=[sc])
+        self.assertEqual(l.build(), 0, l.text())
+        # one briefing text without Dutch fails
+        sc['scene']['organisation']['profile'] = {'en': 'Only English'}
+        l2 = self.lib(scenarios=[sc])
+        self.assertFails(l2, 'scene.organisation.profile has no text in "nl"')
+        sc['scene']['organisation']['profile'] = {'en': 'a', 'nl': 'b'}
+        sc['scene']['roles'] = [{'role': {'en': 'Analyst'}}]
+        l3 = self.lib(scenarios=[sc])
+        self.assertFails(l3, 'scene.roles[0].role has no text in "nl"')
+
     def test_missing_language(self):
         sc = make_scenario()
         sc['meta']['languages'] = ['en', 'nl']

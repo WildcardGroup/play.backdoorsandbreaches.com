@@ -72,168 +72,192 @@
         "id": "cert-profile",
         "ref": "Unintentional insider",
         "label": {
-          "en": "Unintentional insider threat: victim of social engineering"
+          "en": "Unintentional insider threat: victim of social engineering",
+          "nl": "Onbewuste insider-dreiging: slachtoffer van social engineering"
         }
       },
       {
         "id": "insa-roadmap",
         "ref": "#7",
         "label": {
-          "en": "Communications, training and awareness"
+          "en": "Communications, training and awareness",
+          "nl": "Communicatie, training en bewustwording"
         }
       },
       {
         "id": "insa-roadmap",
         "ref": "#8",
         "label": {
-          "en": "Detection indicators"
+          "en": "Detection indicators",
+          "nl": "Detectie-indicatoren"
         }
       },
       {
         "id": "insa-roadmap",
         "ref": "#11",
         "label": {
-          "en": "Incident triage: isolated case or wider campaign"
+          "en": "Incident triage: isolated case or wider campaign",
+          "nl": "Incidenttriage: geïsoleerd geval of bredere campagne"
         }
       },
       {
         "id": "cert-bp",
         "ref": "BP 7",
         "label": {
-          "en": "Watch what social media reveals about staff and structure"
+          "en": "Watch what social media reveals about staff and structure",
+          "nl": "Let op wat sociale media prijsgeven over medewerkers en structuur"
         }
       },
       {
         "id": "cert-bp",
         "ref": "BP 8",
         "label": {
-          "en": "Organise work so that stress does not produce mistakes"
+          "en": "Organise work so that stress does not produce mistakes",
+          "nl": "Organiseer het werk zo dat stress geen fouten veroorzaakt"
         }
       },
       {
         "id": "cert-bp",
         "ref": "BP 9",
         "label": {
-          "en": "Make insider awareness part of recurring security training"
+          "en": "Make insider awareness part of recurring security training",
+          "nl": "Maak insider-bewustwording een vast onderdeel van de terugkerende securitytraining"
         }
       },
       {
         "id": "cert-bp",
         "ref": "BP 10",
         "label": {
-          "en": "Strict password and account management"
+          "en": "Strict password and account management",
+          "nl": "Strikt wachtwoord- en accountbeheer"
         }
       },
       {
         "id": "ccdcoe",
         "ref": "Behavioural",
         "label": {
-          "en": "Careless with security procedures; high risk tolerance under pressure"
+          "en": "Careless with security procedures; high risk tolerance under pressure",
+          "nl": "Slordig met securityprocedures; hoge risicobereidheid onder druk"
         }
       },
       {
         "id": "ccdcoe",
         "ref": "Computer networks",
         "label": {
-          "en": "Malware execution; connections to unknown destinations; unusual protocols or services"
+          "en": "Malware execution; connections to unknown destinations; unusual protocols or services",
+          "nl": "Uitvoering van malware; verbindingen naar onbekende bestemmingen; ongebruikelijke protocollen of diensten"
         }
       },
       {
         "id": "ccdcoe",
         "ref": "Client-side",
         "label": {
-          "en": "Anti-malware alerts; software errors; blocked or listed files"
+          "en": "Anti-malware alerts; software errors; blocked or listed files",
+          "nl": "Anti-malwaremeldingen; softwarefouten; geblokkeerde of gelabelde bestanden"
         }
       },
       {
         "id": "ccdcoe",
         "ref": "Service",
         "label": {
-          "en": "Authentication failures; one account active on several devices at once"
+          "en": "Authentication failures; one account active on several devices at once",
+          "nl": "Mislukte authenticaties; één account tegelijk actief op meerdere toestellen"
         }
       },
       {
         "id": "mitre",
         "ref": "T1566.004",
         "label": {
-          "en": "Phishing: spearphishing voice"
+          "en": "Phishing: spearphishing voice",
+          "nl": "Phishing: spearphishing via telefoon"
         }
       },
       {
         "id": "mitre",
         "ref": "T1204.002",
         "label": {
-          "en": "User execution: malicious file"
+          "en": "User execution: malicious file",
+          "nl": "Uitvoering door de gebruiker: kwaadaardig bestand"
         }
       },
       {
         "id": "mitre",
         "ref": "T1621",
         "label": {
-          "en": "Multi-factor authentication request generation"
+          "en": "Multi-factor authentication request generation",
+          "nl": "Aanmaak van MFA-verzoeken (MFA-bombing)"
         }
       },
       {
         "id": "mitre",
         "ref": "T1210",
         "label": {
-          "en": "Exploitation of remote services"
+          "en": "Exploitation of remote services",
+          "nl": "Misbruik van remote services"
         }
       },
       {
         "id": "mitre",
         "ref": "T1136.001",
         "label": {
-          "en": "Create account: local account"
+          "en": "Create account: local account",
+          "nl": "Account aanmaken: lokaal account"
         }
       },
       {
         "id": "mitre",
         "ref": "T1546.003",
         "label": {
-          "en": "Event triggered execution: WMI event subscription"
+          "en": "Event triggered execution: WMI event subscription",
+          "nl": "Uitvoering via een event: WMI-eventsubscription"
         }
       },
       {
         "id": "mitre",
         "ref": "T1071.001",
         "label": {
-          "en": "Application layer protocol: web protocols"
+          "en": "Application layer protocol: web protocols",
+          "nl": "Application layer-protocol: webprotocollen"
         }
       },
       {
         "id": "mitre",
         "ref": "T1041",
         "label": {
-          "en": "Exfiltration over C2 channel"
+          "en": "Exfiltration over C2 channel",
+          "nl": "Exfiltratie via het C2-kanaal"
         }
       },
       {
         "id": "mitre",
         "ref": "T1565.001",
         "label": {
-          "en": "Data manipulation: stored data"
+          "en": "Data manipulation: stored data",
+          "nl": "Datamanipulatie: opgeslagen data"
         }
       },
       {
         "id": "nis2",
         "ref": "art. 21.2(b)",
         "label": {
-          "en": "Incident handling"
+          "en": "Incident handling",
+          "nl": "Incidentafhandeling"
         }
       },
       {
         "id": "nis2",
         "ref": "art. 21.2(e)",
         "label": {
-          "en": "Vulnerability handling and maintenance"
+          "en": "Vulnerability handling and maintenance",
+          "nl": "Kwetsbaarhedenbeheer en onderhoud"
         }
       },
       {
         "id": "nis2",
         "ref": "art. 21.2(g)",
         "label": {
-          "en": "Cyber hygiene and training"
+          "en": "Cyber hygiene and training",
+          "nl": "Cyberhygiëne en training"
         }
       }
     ],
@@ -262,61 +286,74 @@
     "organisation": {
       "name": "Brightmoor Foodservice (fictitious)",
       "profile": {
-        "en": "Food wholesaler supplying restaurants and care homes, 620 staff, two depots, a central finance team of 18 that pays about 200 suppliers every week."
+        "en": "Food wholesaler supplying restaurants and care homes, 620 staff, two depots, a central finance team of 18 that pays about 200 suppliers every week.",
+        "nl": "Groothandel in voeding die restaurants en woonzorgcentra bevoorraadt: 620 medewerkers, twee depots en een centraal financieel team van 18 mensen dat wekelijks ongeveer 200 leveranciers betaalt."
       },
       "environment": {
-        "en": "Microsoft 365 with Entra ID and push-based MFA. On-prem ERP (application server, database server, web services module) that also drives supplier payments. Basic anti-malware on laptops, EDR on servers tagged business-critical. An outsourced SOC watches a SIEM fed by firewall, Entra and server logs during office hours. Software for staff comes from a self-service catalogue."
+        "en": "Microsoft 365 with Entra ID and push-based MFA. On-prem ERP (application server, database server, web services module) that also drives supplier payments. Basic anti-malware on laptops, EDR on servers tagged business-critical. An outsourced SOC watches a SIEM fed by firewall, Entra and server logs during office hours. Software for staff comes from a self-service catalogue.",
+        "nl": "Microsoft 365 met Entra ID en push-MFA. On-prem ERP (applicatieserver, databaseserver, webservicesmodule) dat ook de leveranciersbetalingen aanstuurt. Basis anti-malware op laptops, EDR op servers die als bedrijfskritiek zijn getagd. Een uitbestede SOC bewaakt tijdens de kantooruren een SIEM die gevoed wordt met firewall-, Entra- en serverlogs. Software voor medewerkers komt uit een self-servicecatalogus."
       },
       "constraints": {
-        "en": "A change freeze on the ERP system during closing: no changes, no restarts and no patches until the books are closed, as every quarter. The service desk calls users itself when it pushes updates, so a call from 'IT' is not unusual. No UEBA, no in-house forensics."
+        "en": "A change freeze on the ERP system during closing: no changes, no restarts and no patches until the books are closed, as every quarter. The service desk calls users itself when it pushes updates, so a call from 'IT' is not unusual. No UEBA, no in-house forensics.",
+        "nl": "Een change freeze op het ERP-systeem tijdens de afsluiting: geen wijzigingen, geen herstarts en geen patches tot de boeken gesloten zijn, zoals elk kwartaal. De servicedesk belt gebruikers zelf op wanneer ze updates uitrolt, dus een telefoontje van 'IT' valt niet op. Geen UEBA, geen interne forensics."
       }
     },
     "roles": [
       {
         "role": {
-          "en": "Service desk lead"
+          "en": "Service desk lead",
+          "nl": "Verantwoordelijke servicedesk"
         },
         "knows": {
-          "en": "That no update was scheduled for finance laptops this week."
+          "en": "That no update was scheduled for finance laptops this week.",
+          "nl": "Dat er deze week geen update gepland stond voor de laptops van finance."
         },
         "joins_at": "start"
       },
       {
         "role": {
-          "en": "SOC analyst (outsourced)"
+          "en": "SOC analyst (outsourced)",
+          "nl": "SOC-analist (uitbesteed)"
         },
         "joins_at": "start"
       },
       {
         "role": {
-          "en": "ERP application owner"
+          "en": "ERP application owner",
+          "nl": "Applicatieverantwoordelijke ERP"
         },
         "knows": {
-          "en": "Which ERP changes and patches wait for the end of the closing freeze, why, and who signed the exceptions."
+          "en": "Which ERP changes and patches wait for the end of the closing freeze, why, and who signed the exceptions.",
+          "nl": "Welke ERP-wijzigingen en patches wachten tot het einde van de freeze, waarom, en wie de uitzonderingen heeft ondertekend."
         },
         "joins_at": "on_request"
       },
       {
         "role": {
-          "en": "Head of finance / CFO"
+          "en": "Head of finance / CFO",
+          "nl": "Hoofd finance / CFO"
         },
         "plays": {
-          "en": "Wants the payment run to leave on time; closing deadlines are fixed."
+          "en": "Wants the payment run to leave on time; closing deadlines are fixed.",
+          "nl": "Wil dat de betaalrun op tijd vertrekt; de deadlines van de afsluiting liggen vast."
         },
         "joins_at": "roll:4"
       },
       {
         "role": {
-          "en": "HR business partner"
+          "en": "HR business partner",
+          "nl": "HR business partner"
         },
         "joins_at": "on_request"
       },
       {
         "role": {
-          "en": "The employee's line manager"
+          "en": "The employee's line manager",
+          "nl": "De directe leidinggevende van de medewerkster"
         },
         "knows": {
-          "en": "That the team has been working until 21:00 every day this week."
+          "en": "That the team has been working until 21:00 every day this week.",
+          "nl": "Dat het team heel deze week tot 21 uur doorwerkt."
         },
         "joins_at": "on_request"
       }
@@ -324,34 +361,42 @@
     "stakeholders": [
       {
         "role": {
-          "en": "CFO"
+          "en": "CFO",
+          "nl": "CFO"
         },
         "why": {
-          "en": "Owns the payment run and the closing deadline."
+          "en": "Owns the payment run and the closing deadline.",
+          "nl": "Is eigenaar van de betaalrun en de deadline van de afsluiting."
         }
       },
       {
         "role": {
-          "en": "HR"
+          "en": "HR",
+          "nl": "HR"
         },
         "why": {
-          "en": "An employee is involved; the way she is treated decides whether anyone reports next time."
+          "en": "An employee is involved; the way she is treated decides whether anyone reports next time.",
+          "nl": "Er is een medewerkster bij betrokken; hoe zij behandeld wordt, bepaalt of iemand de volgende keer nog meldt."
         }
       },
       {
         "role": {
-          "en": "Data protection officer / legal"
+          "en": "Data protection officer / legal",
+          "nl": "Functionaris voor gegevensbescherming / juridische dienst"
         },
         "why": {
-          "en": "Supplier and staff data may have left; a 72-hour notification clock may start."
+          "en": "Supplier and staff data may have left; a 72-hour notification clock may start.",
+          "nl": "Gegevens van leveranciers en personeel zijn mogelijk weggelekt; de meldingstermijn van 72 uur kan beginnen te lopen."
         }
       },
       {
         "role": {
-          "en": "The house bank"
+          "en": "The house bank",
+          "nl": "De huisbank"
         },
         "why": {
-          "en": "Payments already sent can sometimes be recalled, but only fast."
+          "en": "Payments already sent can sometimes be recalled, but only fast.",
+          "nl": "Betalingen die al vertrokken zijn, kunnen soms teruggeroepen worden, maar alleen als het snel gebeurt."
         }
       }
     ],
@@ -361,14 +406,17 @@
     },
     "known_at_start": [
       {
-        "en": "The clerk's laptop is on the office network and she is at her desk."
+        "en": "The clerk's laptop is on the office network and she is at her desk.",
+        "nl": "De laptop van de bediende hangt aan het kantoornetwerk en ze zit aan haar bureau."
       },
       {
-        "en": "The payment run of tomorrow 14:00 has been prepared and is waiting for approval."
+        "en": "The payment run of tomorrow 14:00 has been prepared and is waiting for approval.",
+        "nl": "De betaalrun van morgen om 14 uur is voorbereid en wacht op goedkeuring."
       }
     ],
     "rules_note": {
-      "en": "Standard B&B rules: 10 turns, +3 on established procedures. Injects come from the scenario queue, not from the random pile."
+      "en": "Standard B&B rules: 10 turns, +3 on established procedures. Injects come from the scenario queue, not from the random pile.",
+      "nl": "Standaard B&B-regels: 10 beurten, +3 op gevestigde procedures. Injects komen uit de wachtrij van het scenario, niet uit de willekeurige stapel."
     }
   },
   "selection": {
@@ -413,7 +461,8 @@
           "name": "User and Entity Behavior Analytics (UEBA)"
         },
         "why": {
-          "en": "No UEBA licence; the SOC contract covers rule-based alerts only."
+          "en": "No UEBA licence; the SOC contract covers rule-based alerts only.",
+          "nl": "Geen UEBA-licentie; het SOC-contract dekt enkel regelgebaseerde alerts."
         }
       },
       {
@@ -422,7 +471,8 @@
           "name": "Memory Analysis"
         },
         "why": {
-          "en": "No in-house forensic capability and no incident response retainer."
+          "en": "No in-house forensic capability and no incident response retainer.",
+          "nl": "Geen interne forensische capaciteit en geen incident response-retainer."
         }
       }
     ]

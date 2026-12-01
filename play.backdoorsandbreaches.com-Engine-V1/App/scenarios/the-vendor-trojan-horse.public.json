@@ -242,64 +242,78 @@
     "organisation": {
       "name": "Brightwater Home & Garden (fictitious)",
       "profile": {
-        "en": "Home and garden retailer, 620 staff, 38 stores in Belgium and the Netherlands, a webshop that brings in a third of revenue. IT is three people in-house; infrastructure, identity, firewall, endpoint security and log monitoring are outsourced to Quillmere Managed IT (fictitious)."
+        "en": "Home and garden retailer, 620 staff, 38 stores in Belgium and the Netherlands, a webshop that brings in a third of revenue. IT is three people in-house; infrastructure, identity, firewall, endpoint security and log monitoring are outsourced to Quillmere Managed IT (fictitious).",
+        "nl": "Retailer in huis en tuin, 620 medewerkers, 38 winkels in België en Nederland, en een webshop die een derde van de omzet binnenbrengt. De IT telt drie mensen intern; infrastructuur, identiteit, firewall, endpointbeveiliging en logmonitoring zijn uitbesteed aan Quillmere Managed IT (fictief)."
       },
       "environment": {
-        "en": "Microsoft 365 with Entra ID. MFA was switched on per user in 2021 and never moved to conditional access, because the scan-to-mail printers and an old ERP connector only sign in the old way. The Entra sign-in and audit logs sit in Brightwater's own tenant; the IT coordinator reads them herself. Windows file and database servers on-prem. The webshop runs in a separate Azure subscription (three Linux app servers and a payment function) built and run by an e-commerce agency, not by Quillmere. Quillmere has a standing site-to-site VPN, two shared admin accounts (svc-quill-adm, svc-quill-bkp, both Global Administrator) and a remote management agent on every server and laptop. Quillmere also operates the SIEM; Brightwater has read-only access to its console."
+        "en": "Microsoft 365 with Entra ID. MFA was switched on per user in 2021 and never moved to conditional access, because the scan-to-mail printers and an old ERP connector only sign in the old way. The Entra sign-in and audit logs sit in Brightwater's own tenant; the IT coordinator reads them herself. Windows file and database servers on-prem. The webshop runs in a separate Azure subscription (three Linux app servers and a payment function) built and run by an e-commerce agency, not by Quillmere. Quillmere has a standing site-to-site VPN, two shared admin accounts (svc-quill-adm, svc-quill-bkp, both Global Administrator) and a remote management agent on every server and laptop. Quillmere also operates the SIEM; Brightwater has read-only access to its console.",
+        "nl": "Microsoft 365 met Entra ID. MFA werd in 2021 per gebruiker ingeschakeld en is nooit omgezet naar conditional access, omdat de scan-to-mailprinters en een oude ERP-connector enkel op de oude manier kunnen aanmelden. De Entra-aanmeldings- en auditlogs staan in de eigen tenant van Brightwater; de IT-coördinator leest ze zelf na. On-prem Windows-bestands- en databaseservers. De webshop draait in een apart Azure-abonnement (drie Linux-appservers en een betaalfunctie), gebouwd en beheerd door een e-commerceagency, niet door Quillmere. Quillmere heeft een vaste site-to-site-VPN, twee gedeelde beheerdersaccounts (svc-quill-adm en svc-quill-bkp, allebei Global Administrator) en een remote managementagent op elke server en laptop. Quillmere beheert ook de SIEM; Brightwater heeft enkel leestoegang tot de console."
       },
       "constraints": {
-        "en": "Maintenance window in the contract: Thursday 20:00-23:00. The contract has no right-to-audit clause and says nothing about screening of Quillmere staff. Quillmere keeps the logs for 30 days. svc-quill-adm is shared by six Quillmere engineers. The incident-response retainer is with Quillmere itself."
+        "en": "Maintenance window in the contract: Thursday 20:00-23:00. The contract has no right-to-audit clause and says nothing about screening of Quillmere staff. Quillmere keeps the logs for 30 days. svc-quill-adm is shared by six Quillmere engineers. The incident-response retainer is with Quillmere itself.",
+        "nl": "Onderhoudsvenster in het contract: donderdag 20u00-23u00. Het contract bevat geen auditrecht en zegt niets over de screening van Quillmere-medewerkers. Quillmere bewaart de logs 30 dagen. svc-quill-adm wordt gedeeld door zes Quillmere-engineers. De incident-response-retainer loopt bij Quillmere zelf."
       }
     },
     "roles": [
       {
         "role": {
-          "en": "IT coordinator (Brightwater)"
+          "en": "IT coordinator (Brightwater)",
+          "nl": "IT-coördinator (Brightwater)"
         },
         "knows": {
-          "en": "The Quillmere contract by heart, the maintenance window, and which Quillmere technicians come on site."
+          "en": "The Quillmere contract by heart, the maintenance window, and which Quillmere technicians come on site.",
+          "nl": "Het Quillmere-contract van buiten, het onderhoudsvenster en welke Quillmere-technici ter plaatse komen."
         },
         "joins_at": "start"
       },
       {
         "role": {
-          "en": "Quillmere service manager (played by the Incident Master)"
+          "en": "Quillmere service manager (played by the Incident Master)",
+          "nl": "Servicemanager van Quillmere (gespeeld door de Incident Master)"
         },
         "plays": {
-          "en": "Friendly, reassuring, protective of his team. Answers what he is asked, nothing more."
+          "en": "Friendly, reassuring, protective of his team. Answers what he is asked, nothing more.",
+          "nl": "Vriendelijk, geruststellend en beschermend voor zijn team. Antwoordt op wat hem gevraagd wordt, niet meer."
         },
         "joins_at": "on_request"
       },
       {
         "role": {
-          "en": "Head of e-commerce"
+          "en": "Head of e-commerce",
+          "nl": "Head of e-commerce"
         },
         "knows": {
-          "en": "That the webshop subscription belongs to the agency and that Quillmere should have no access to it."
+          "en": "That the webshop subscription belongs to the agency and that Quillmere should have no access to it.",
+          "nl": "Dat het webshopabonnement van de agency is en dat Quillmere daar geen toegang toe zou mogen hebben."
         },
         "joins_at": "roll:4"
       },
       {
         "role": {
-          "en": "Legal counsel / DPO"
+          "en": "Legal counsel / DPO",
+          "nl": "Juridisch adviseur / DPO"
         },
         "knows": {
-          "en": "That Brightwater cannot interview or discipline a Quillmere employee; everything goes through Quillmere under the contract."
+          "en": "That Brightwater cannot interview or discipline a Quillmere employee; everything goes through Quillmere under the contract.",
+          "nl": "Dat Brightwater een Quillmere-medewerker niet kan ondervragen of sanctioneren; alles loopt via Quillmere, volgens het contract."
         },
         "joins_at": "on_request"
       },
       {
         "role": {
-          "en": "CFO"
+          "en": "CFO",
+          "nl": "CFO"
         },
         "knows": {
-          "en": "Who signed the Quillmere contract and that the UEBA add-on was declined last year."
+          "en": "Who signed the Quillmere contract and that the UEBA add-on was declined last year.",
+          "nl": "Wie het Quillmere-contract getekend heeft en dat de UEBA-add-on vorig jaar werd geweigerd."
         },
         "joins_at": "on_request"
       },
       {
         "role": {
-          "en": "CEO"
+          "en": "CEO",
+          "nl": "CEO"
         },
         "joins_at": "on_request"
       }
@@ -307,26 +321,32 @@
     "stakeholders": [
       {
         "role": {
-          "en": "Procurement"
+          "en": "Procurement",
+          "nl": "Aankoop"
         },
         "why": {
-          "en": "Owns the contract, the exit clause and any audit right Brightwater does or does not have."
+          "en": "Owns the contract, the exit clause and any audit right Brightwater does or does not have.",
+          "nl": "Beheert het contract, de exitclausule en het auditrecht dat Brightwater al dan niet heeft."
         }
       },
       {
         "role": {
-          "en": "Facilities / reception"
+          "en": "Facilities / reception",
+          "nl": "Facility / onthaal"
         },
         "why": {
-          "en": "Holds the visitor log and badges for Quillmere technicians on site."
+          "en": "Holds the visitor log and badges for Quillmere technicians on site.",
+          "nl": "Heeft het bezoekersregister en de badges van Quillmere-technici die ter plaatse komen."
         }
       },
       {
         "role": {
-          "en": "HR"
+          "en": "HR",
+          "nl": "HR"
         },
         "why": {
-          "en": "Has no authority over Quillmere staff, but will be asked to; good moment to test that boundary."
+          "en": "Has no authority over Quillmere staff, but will be asked to; good moment to test that boundary.",
+          "nl": "Heeft geen gezag over Quillmere-medewerkers, maar zal er toch om gevraagd worden; een goed moment om die grens te testen."
         }
       }
     ],
@@ -336,14 +356,17 @@
     },
     "known_at_start": [
       {
-        "en": "svc-quill-adm is a shared account used by six Quillmere engineers."
+        "en": "svc-quill-adm is a shared account used by six Quillmere engineers.",
+        "nl": "svc-quill-adm is een gedeeld account dat zes Quillmere-engineers gebruiken."
       },
       {
-        "en": "Quillmere runs the SIEM; Brightwater can look but not change anything."
+        "en": "Quillmere runs the SIEM; Brightwater can look but not change anything.",
+        "nl": "Quillmere beheert de SIEM; Brightwater kan meekijken maar niets wijzigen."
       }
     ],
     "rules_note": {
-      "en": "Standard B&B rules: 10 turns, +3 on established procedures. Pause after the first card reveal to discuss the human indicators."
+      "en": "Standard B&B rules: 10 turns, +3 on established procedures. Pause after the first card reveal to discuss the human indicators.",
+      "nl": "Standaardregels van B&B: 10 beurten, +3 op ingeoefende procedures. Pauzeer na het eerste onthullen van een kaart om de menselijke indicatoren te bespreken."
     }
   },
   "selection": {
@@ -388,7 +411,8 @@
           "name": "User and Entity Behavior Analytics (UEBA)"
         },
         "why": {
-          "en": "Quillmere offered it as an add-on last year; the CFO declined it on cost."
+          "en": "Quillmere offered it as an add-on last year; the CFO declined it on cost.",
+          "nl": "Quillmere bood het vorig jaar aan als add-on; de CFO heeft het om kostenredenen geweigerd."
         }
       },
       {
@@ -397,7 +421,8 @@
           "name": "Memory Analysis"
         },
         "why": {
-          "en": "No forensic capability in-house; the incident-response retainer is with Quillmere."
+          "en": "No forensic capability in-house; the incident-response retainer is with Quillmere.",
+          "nl": "Geen forensische capaciteit intern; de incident-response-retainer loopt bij Quillmere."
         }
       }
     ]

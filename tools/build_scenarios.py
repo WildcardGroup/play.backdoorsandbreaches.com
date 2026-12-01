@@ -310,24 +310,53 @@ def phases_of(sc):
             yield 'attack.addons.%s[%d]' % (p, i), ph
 
 
+def is_text(node):
+    """A localised text object: only language keys."""
+    return isinstance(node, dict) and bool(node) and set(node) <= {'nl', 'en', 'fr'}
+
+
+def collect_texts(node, path, out):
+    if is_text(node):
+        out.append((path, node))
+    elif isinstance(node, dict):
+        for k, v in node.items():
+            collect_texts(v, path + '.' + k if path else k, out)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            collect_texts(v, '%s[%d]' % (path, i), out)
+
+
+def briefing_texts(sc):
+    """Every localised text that reaches the picker, the briefing panel or the public file."""
+    out = []
+    meta = sc['meta']
+    for k in ('title', 'subtitle', 'exercise_objectives'):
+        if k in meta:
+            collect_texts(meta[k], 'meta.' + k, out)
+    collect_texts(sc['presentation'], 'presentation', out)
+    scene = copy.deepcopy(sc['scene'])
+    stc = scene.get('starting_condition')
+    if stc and 'custom' in stc:
+        stc['custom'].pop('effect', None)          # the effect is for the Incident Master
+    collect_texts(scene, 'scene', out)
+    for i, x in enumerate(sc['procedures'].get('excluded', [])):
+        if 'why' in x:
+            collect_texts(x['why'], 'procedures.excluded[%d].why' % i, out)
+    return out
+
+
 def lint(sc, decks, library):
     """Returns (errors, warnings, compatible_decks) for one scenario that already passed the schema."""
     errors, warnings = [], []
     meta = sc['meta']
     langs = meta['languages']
 
-    def need(path, obj):
+    # The briefing is what players and the picker show: every text of it must exist in every language of meta.languages.
+    # The master layer (narratives, findings, injects, handouts, debrief, notes) may stay in one language: the game falls back to English.
+    for path, obj in briefing_texts(sc):
         for lang in langs:
-            if not isinstance(obj, dict) or not obj.get(lang):
+            if not obj.get(lang):
                 errors.append('%s has no text in "%s" (meta.languages lists it)' % (path, lang))
-
-    need('meta.title', meta['title'])
-    need('presentation.teaser', sc['presentation']['teaser'])
-    need('presentation.cover_alt', sc['presentation']['cover_alt'])
-    need('scene.lead_in', sc['scene']['lead_in'])
-    need('scene.starting_situation', sc['scene']['starting_situation'])
-    for path, ph in phases_of(sc):
-        need(path + '.narrative', ph['narrative'])
 
     # cards: every deck in which all references resolve, with the right type
     refs = iter_cards(sc)

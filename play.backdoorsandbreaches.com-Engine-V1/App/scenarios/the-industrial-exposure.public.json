@@ -69,56 +69,64 @@
         "id": "mitre-ics",
         "ref": "T0883",
         "label": {
-          "en": "Internet Accessible Device"
+          "en": "Internet Accessible Device",
+          "nl": "Via internet bereikbaar toestel"
         }
       },
       {
         "id": "mitre-ics",
         "ref": "T0855",
         "label": {
-          "en": "Unauthorized Command Message"
+          "en": "Unauthorized Command Message",
+          "nl": "Ongeautoriseerd commandobericht"
         }
       },
       {
         "id": "mitre-ics",
         "ref": "T0836",
         "label": {
-          "en": "Modify Parameter"
+          "en": "Modify Parameter",
+          "nl": "Parameter wijzigen"
         }
       },
       {
         "id": "mitre-ics",
         "ref": "T0839",
         "label": {
-          "en": "Module Firmware"
+          "en": "Module Firmware",
+          "nl": "Firmwaremodule"
         }
       },
       {
         "id": "iec-62443",
         "ref": "3-3 SR 5.1",
         "label": {
-          "en": "Network segmentation"
+          "en": "Network segmentation",
+          "nl": "Netwerksegmentatie"
         }
       },
       {
         "id": "iec-62443",
         "ref": "3-3 SR 3.4",
         "label": {
-          "en": "Software and information integrity"
+          "en": "Software and information integrity",
+          "nl": "Integriteit van software en informatie"
         }
       },
       {
         "id": "nis2",
         "ref": "art. 21.2(d)",
         "label": {
-          "en": "Supply chain security"
+          "en": "Supply chain security",
+          "nl": "Beveiliging van de toeleveringsketen"
         }
       },
       {
         "id": "nis2",
         "ref": "art. 21.2(e)",
         "label": {
-          "en": "Vulnerability handling and disclosure"
+          "en": "Vulnerability handling and disclosure",
+          "nl": "Beheer en openbaarmaking van kwetsbaarheden"
         }
       }
     ],

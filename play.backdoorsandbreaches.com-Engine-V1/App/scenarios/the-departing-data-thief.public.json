@@ -72,49 +72,56 @@
         "id": "cert-profile",
         "ref": "Theft of Intellectual Property",
         "label": {
-          "en": "CERT insider threat profile"
+          "en": "CERT insider threat profile",
+          "nl": "CERT-profiel voor insiderdreiging"
         }
       },
       {
         "id": "insa-roadmap",
         "ref": "#8",
         "label": {
-          "en": "Operations: detection indicators"
+          "en": "Operations: detection indicators",
+          "nl": "Operaties: detectie-indicatoren"
         }
       },
       {
         "id": "insa-roadmap",
         "ref": "#11",
         "label": {
-          "en": "Operations: incident triage and analysis"
+          "en": "Operations: incident triage and analysis",
+          "nl": "Operaties: triage en analyse van incidenten"
         }
       },
       {
         "id": "cert-bp",
         "ref": "BP 1",
         "label": {
-          "en": "Know and protect your critical assets"
+          "en": "Know and protect your critical assets",
+          "nl": "Ken en bescherm je kritieke bedrijfsmiddelen"
         }
       },
       {
         "id": "cert-bp",
         "ref": "BP 2",
         "label": {
-          "en": "Formalised insider risk management programme"
+          "en": "Formalised insider risk management programme",
+          "nl": "Een formeel programma voor het beheer van insiderrisico's"
         }
       },
       {
         "id": "cert-bp",
         "ref": "BP 5",
         "label": {
-          "en": "Anticipate and manage negative issues in the work environment"
+          "en": "Anticipate and manage negative issues in the work environment",
+          "nl": "Negatieve signalen in de werkomgeving vroeg zien en aanpakken"
         }
       },
       {
         "id": "cert-bp",
         "ref": "BP 6",
         "label": {
-          "en": "Include insiders and trusted business partners in enterprise risk assessments"
+          "en": "Include insiders and trusted business partners in enterprise risk assessments",
+          "nl": "Insiders en vertrouwde zakenpartners meenemen in de risicoanalyse van de organisatie"
         }
       },
       {
@@ -153,42 +160,48 @@
         "id": "mitre",
         "ref": "T1078",
         "label": {
-          "en": "Valid Accounts"
+          "en": "Valid Accounts",
+          "nl": "Geldige accounts"
         }
       },
       {
         "id": "mitre",
         "ref": "T1213",
         "label": {
-          "en": "Data from Information Repositories"
+          "en": "Data from Information Repositories",
+          "nl": "Gegevens uit informatierepositories"
         }
       },
       {
         "id": "mitre",
         "ref": "T1555.006",
         "label": {
-          "en": "Credentials from Password Stores: Cloud Secrets Management Stores"
+          "en": "Credentials from Password Stores: Cloud Secrets Management Stores",
+          "nl": "Credentials uit wachtwoordopslag: cloudgebaseerde secrets managers"
         }
       },
       {
         "id": "mitre",
         "ref": "T1537",
         "label": {
-          "en": "Transfer Data to Cloud Account"
+          "en": "Transfer Data to Cloud Account",
+          "nl": "Gegevens overbrengen naar een cloudaccount"
         }
       },
       {
         "id": "mitre",
         "ref": "T1567",
         "label": {
-          "en": "Exfiltration Over Web Service"
+          "en": "Exfiltration Over Web Service",
+          "nl": "Exfiltratie via een webdienst"
         }
       },
       {
         "id": "mitre",
         "ref": "T1098.001",
         "label": {
-          "en": "Account Manipulation: Additional Cloud Credentials"
+          "en": "Account Manipulation: Additional Cloud Credentials",
+          "nl": "Accountmanipulatie: extra cloudcredentials"
         }
       },
       {
@@ -225,73 +238,90 @@
     "organisation": {
       "name": "Kestrelvale Analytics (fictitious)",
       "profile": {
-        "en": "Belgian B2B software company, 380 staff, sells a pricing and demand-forecasting platform to retailers in the Benelux and France. Its crown jewels are the forecasting models, the product roadmap and five years of anonymised-in-theory customer sales data."
+        "en": "Belgian B2B software company, 380 staff, sells a pricing and demand-forecasting platform to retailers in the Benelux and France. Its crown jewels are the forecasting models, the product roadmap and five years of anonymised-in-theory customer sales data.",
+        "nl": "Belgisch B2B-softwarebedrijf met 380 medewerkers dat een platform voor prijszetting en vraagvoorspelling verkoopt aan retailers in de Benelux en Frankrijk. De kroonjuwelen zijn de voorspellingsmodellen, de productroadmap en vijf jaar klantverkoopdata die in theorie geanonimiseerd zijn."
       },
       "environment": {
-        "en": "SSO with MFA for all staff. Production and the data platform run on AWS (S3 data lake, IAM users still used by a few legacy integrations). A cloud-hosted secrets manager holds service credentials. Releases are automated from the project-tracking platform. A shared analytics workbench (notebook server) is open to product managers and analysts. Git platform with personal access tokens allowed. A SIEM collects SSO, VPN, endpoint, git and data-platform logs; its use cases were written for outside attackers (malware, brute force, impossible travel). Cloud audit trails go to a separate cloud SIEM that the platform team watches. A runtime agent runs on every cloud workload. No UEBA."
+        "en": "SSO with MFA for all staff. Production and the data platform run on AWS (S3 data lake, IAM users still used by a few legacy integrations). A cloud-hosted secrets manager holds service credentials. Releases are automated from the project-tracking platform. A shared analytics workbench (notebook server) is open to product managers and analysts. Git platform with personal access tokens allowed. A SIEM collects SSO, VPN, endpoint, git and data-platform logs; its use cases were written for outside attackers (malware, brute force, impossible travel). Cloud audit trails go to a separate cloud SIEM that the platform team watches. A runtime agent runs on every cloud workload. No UEBA.",
+        "nl": "SSO met MFA voor alle medewerkers. Productie en het dataplatform draaien op AWS (S3-datalake; een paar legacy-integraties gebruiken nog IAM-gebruikers). Een cloudgebaseerde secrets manager bewaart de servicecredentials. Releases lopen automatisch via het platform voor projectopvolging. Een gedeelde analysewerkbank (notebookserver) staat open voor productmanagers en analisten. Het gitplatform laat personal access tokens toe. Een SIEM verzamelt logs van SSO, VPN, endpoints, git en het dataplatform; de use cases ervan zijn geschreven voor aanvallers van buitenaf (malware, brute force, onmogelijke reizen). De cloud-audittrails gaan naar een aparte cloud-SIEM die het platformteam opvolgt. Op elke cloudworkload draait een runtime-agent. Geen UEBA."
       },
       "constraints": {
-        "en": "A monitoring policy exists and was discussed with the works council, but it has never been applied to an individual. HR and Security report to different directors and do not share cases. Offboarding is a ticket that disables the SSO account at 17:00 on the last day."
+        "en": "A monitoring policy exists and was discussed with the works council, but it has never been applied to an individual. HR and Security report to different directors and do not share cases. Offboarding is a ticket that disables the SSO account at 17:00 on the last day.",
+        "nl": "Er bestaat een monitoringbeleid dat besproken is met de ondernemingsraad, maar het is nog nooit op een individu toegepast. HR en Security rapporteren aan verschillende directeurs en delen geen dossiers. Offboarding is een ticket dat het SSO-account op de laatste dag om 17:00 uitschakelt."
       }
     },
     "roles": [
       {
         "role": {
-          "en": "SOC analyst"
+          "en": "SOC analyst",
+          "nl": "SOC-analist"
         },
         "plays": {
-          "en": "Owns the SIEM and takes the first alert."
+          "en": "Owns the SIEM and takes the first alert.",
+          "nl": "Beheert de SIEM en neemt de eerste melding op."
         },
         "joins_at": "start"
       },
       {
         "role": {
-          "en": "Cloud platform engineer"
+          "en": "Cloud platform engineer",
+          "nl": "Cloudplatformengineer"
         },
         "plays": {
-          "en": "Owns AWS, the secrets manager and the cloud SIEM."
+          "en": "Owns AWS, the secrets manager and the cloud SIEM.",
+          "nl": "Beheert AWS, de secrets manager en de cloud-SIEM."
         },
         "knows": {
-          "en": "A data-lake region migration ran last weekend."
+          "en": "A data-lake region migration ran last weekend.",
+          "nl": "Vorig weekend liep een migratie van de datalake naar een andere regio."
         },
         "joins_at": "start"
       },
       {
         "role": {
-          "en": "CISO"
+          "en": "CISO",
+          "nl": "CISO"
         },
         "plays": {
-          "en": "Decides on escalation and who is told what."
+          "en": "Decides on escalation and who is told what.",
+          "nl": "Beslist over escalatie en wie wat te horen krijgt."
         },
         "joins_at": "start"
       },
       {
         "role": {
-          "en": "HR business partner"
+          "en": "HR business partner",
+          "nl": "HR-businesspartner"
         },
         "knows": {
-          "en": "A senior product manager resigned four weeks ago; her last day is Friday. Through a recruiter, HR heard she is joining a direct competitor. Nobody told Security."
+          "en": "A senior product manager resigned four weeks ago; her last day is Friday. Through a recruiter, HR heard she is joining a direct competitor. Nobody told Security.",
+          "nl": "Een senior productmanager heeft vier weken geleden ontslag genomen; haar laatste dag is vrijdag. Via een recruiter hoorde HR dat ze naar een rechtstreekse concurrent gaat. Niemand heeft Security ingelicht."
         },
         "joins_at": "on_request"
       },
       {
         "role": {
-          "en": "Legal counsel / DPO"
+          "en": "Legal counsel / DPO",
+          "nl": "Juridisch adviseur / DPO"
         },
         "knows": {
-          "en": "The monitoring policy and its steps; that targeted monitoring of one person needs a documented reason and proportionality."
+          "en": "The monitoring policy and its steps; that targeted monitoring of one person needs a documented reason and proportionality.",
+          "nl": "Het monitoringbeleid en de stappen ervan; gerichte monitoring van één persoon vraagt een gedocumenteerde reden en proportionaliteit."
         },
         "joins_at": "on_request"
       },
       {
         "role": {
-          "en": "Head of product"
+          "en": "Head of product",
+          "nl": "Hoofd product"
         },
         "plays": {
-          "en": "Her manager."
+          "en": "Her manager.",
+          "nl": "Haar leidinggevende."
         },
         "knows": {
-          "en": "She was passed over for promotion twice and said so, loudly, in a team retro. She asked for raw data access 'for a pricing study' that is not on the roadmap."
+          "en": "She was passed over for promotion twice and said so, loudly, in a team retro. She asked for raw data access 'for a pricing study' that is not on the roadmap.",
+          "nl": "Ze werd twee keer gepasseerd voor een promotie en zei dat luid en duidelijk tijdens een teamretro. Ze vroeg toegang tot de ruwe data 'voor een prijsstudie' die niet op de roadmap staat."
         },
         "joins_at": "roll:4"
       }
@@ -299,26 +329,32 @@
     "stakeholders": [
       {
         "role": {
-          "en": "Works council"
+          "en": "Works council",
+          "nl": "Ondernemingsraad"
         },
         "why": {
-          "en": "The monitoring policy was presented to them; any individual monitoring must follow it."
+          "en": "The monitoring policy was presented to them; any individual monitoring must follow it.",
+          "nl": "Het monitoringbeleid is aan hen voorgesteld; elke individuele monitoring moet het volgen."
         }
       },
       {
         "role": {
-          "en": "Key retail customers"
+          "en": "Key retail customers",
+          "nl": "Belangrijke retailklanten"
         },
         "why": {
-          "en": "Their sales data may have left; contracts include breach notification duties."
+          "en": "Their sales data may have left; contracts include breach notification duties.",
+          "nl": "Hun verkoopdata zijn mogelijk buitengegaan; de contracten bevatten meldingsplichten bij een datalek."
         }
       },
       {
         "role": {
-          "en": "CEO"
+          "en": "CEO",
+          "nl": "CEO"
         },
         "why": {
-          "en": "Decides on legal action against the employee and the competitor."
+          "en": "Decides on legal action against the employee and the competitor.",
+          "nl": "Beslist over juridische stappen tegen de medewerker en de concurrent."
         }
       }
     ],
@@ -328,14 +364,17 @@
     },
     "known_at_start": [
       {
-        "en": "The platform team ran a planned data-lake region migration last weekend."
+        "en": "The platform team ran a planned data-lake region migration last weekend.",
+        "nl": "Het platformteam voerde vorig weekend een geplande migratie van de datalake naar een andere regio uit."
       },
       {
-        "en": "There is no UEBA and no deception tooling."
+        "en": "There is no UEBA and no deception tooling.",
+        "nl": "Er is geen UEBA en geen deception-tooling."
       }
     ],
     "rules_note": {
-      "en": "Standard B&B rules: 10 turns, +3 on established procedures. HR, Legal and the head of product join only when the team asks for them (or at roll 4)."
+      "en": "Standard B&B rules: 10 turns, +3 on established procedures. HR, Legal and the head of product join only when the team asks for them (or at roll 4).",
+      "nl": "Standaard B&B-regels: 10 beurten, +3 op ingeburgerde procedures. HR, Legal en het hoofd product sluiten pas aan als het team erom vraagt (of bij een worp van 4)."
     }
   },
   "selection": {
@@ -380,7 +419,8 @@
           "name": "User and Entity Behavior Analytics (UEBA)"
         },
         "why": {
-          "en": "No UEBA; nobody baselines what a normal product manager does."
+          "en": "No UEBA; nobody baselines what a normal product manager does.",
+          "nl": "Geen UEBA; niemand legt vast wat een normale productmanager doet."
         }
       },
       {
@@ -389,7 +429,8 @@
           "name": "Active Defense and Cyber Deception"
         },
         "why": {
-          "en": "No honeytokens or decoy data were ever deployed."
+          "en": "No honeytokens or decoy data were ever deployed.",
+          "nl": "Er zijn nooit honeytokens of lokdata uitgezet."
         }
       }
     ]

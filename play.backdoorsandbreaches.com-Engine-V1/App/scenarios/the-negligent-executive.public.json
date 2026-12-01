@@ -70,119 +70,136 @@
         "id": "mitre",
         "ref": "T1110.004",
         "label": {
-          "en": "Brute Force: Credential Stuffing"
+          "en": "Brute Force: Credential Stuffing",
+          "nl": "Brute force: credential stuffing"
         }
       },
       {
         "id": "mitre",
         "ref": "T1078",
         "label": {
-          "en": "Valid Accounts"
+          "en": "Valid Accounts",
+          "nl": "Geldige accounts"
         }
       },
       {
         "id": "mitre",
         "ref": "T1558.003",
         "label": {
-          "en": "Steal or Forge Kerberos Tickets: Kerberoasting"
+          "en": "Steal or Forge Kerberos Tickets: Kerberoasting",
+          "nl": "Kerberos-tickets stelen of vervalsen: Kerberoasting"
         }
       },
       {
         "id": "mitre",
         "ref": "T1102.002",
         "label": {
-          "en": "Web Service: Bidirectional Communication"
+          "en": "Web Service: Bidirectional Communication",
+          "nl": "Webdienst: tweerichtingscommunicatie"
         }
       },
       {
         "id": "mitre",
         "ref": "T1567",
         "label": {
-          "en": "Exfiltration Over Web Service"
+          "en": "Exfiltration Over Web Service",
+          "nl": "Exfiltratie via een webdienst"
         }
       },
       {
         "id": "mitre",
         "ref": "T1053.005",
         "label": {
-          "en": "Scheduled Task/Job: Scheduled Task"
+          "en": "Scheduled Task/Job: Scheduled Task",
+          "nl": "Geplande taak/job: geplande taak"
         }
       },
       {
         "id": "cert-profile",
         "ref": "Unintentional insider threat",
         "label": {
-          "en": "Executive credential exposure"
+          "en": "Executive credential exposure",
+          "nl": "Blootstelling van topmanagementreferenties"
         }
       },
       {
         "id": "insa-roadmap",
         "ref": "Step 3",
         "label": {
-          "en": "Leadership buy-in"
+          "en": "Leadership buy-in",
+          "nl": "Steun van het leiderschap"
         }
       },
       {
         "id": "insa-roadmap",
         "ref": "Step 7",
         "label": {
-          "en": "Communications, training and awareness"
+          "en": "Communications, training and awareness",
+          "nl": "Communicatie, opleiding en bewustmaking"
         }
       },
       {
         "id": "cert-bp",
         "ref": "BP 3",
         "label": {
-          "en": "Document and consistently enforce administrative controls"
+          "en": "Document and consistently enforce administrative controls",
+          "nl": "Administratieve maatregelen vastleggen en consequent afdwingen"
         }
       },
       {
         "id": "cert-bp",
         "ref": "BP 7",
         "label": {
-          "en": "Vigilance regarding social media"
+          "en": "Vigilance regarding social media",
+          "nl": "Waakzaamheid op sociale media"
         }
       },
       {
         "id": "cert-bp",
         "ref": "BP 9",
         "label": {
-          "en": "Insider threat awareness in periodic training"
+          "en": "Insider threat awareness in periodic training",
+          "nl": "Bewustmaking rond insider threats in de periodieke opleiding"
         }
       },
       {
         "id": "cert-bp",
         "ref": "BP 10",
         "label": {
-          "en": "Strict password and account management"
+          "en": "Strict password and account management",
+          "nl": "Strikt wachtwoord- en accountbeheer"
         }
       },
       {
         "id": "ccdcoe",
         "ref": "Indicator categories",
         "label": {
-          "en": "Behavioural, personal, computer network and client-side indicators"
+          "en": "Behavioural, personal, computer network and client-side indicators",
+          "nl": "Gedrags-, persoonlijke, netwerk- en clientgebonden indicatoren"
         }
       },
       {
         "id": "nis2",
         "ref": "art. 20.2",
         "label": {
-          "en": "Management body training and accountability"
+          "en": "Management body training and accountability",
+          "nl": "Opleiding en verantwoordingsplicht van het bestuursorgaan"
         }
       },
       {
         "id": "nis2",
         "ref": "art. 21.2(i)",
         "label": {
-          "en": "Access control policies"
+          "en": "Access control policies",
+          "nl": "Toegangscontrolebeleid"
         }
       },
       {
         "id": "nis2",
         "ref": "art. 21.2(j)",
         "label": {
-          "en": "Multi-factor authentication"
+          "en": "Multi-factor authentication",
+          "nl": "Meervoudige authenticatie (MFA)"
         }
       }
     ],
@@ -211,10 +228,12 @@
     "organisation": {
       "name": "Velmont Industrial Group (fictitious)",
       "profile": {
-        "en": "Family-owned maker of industrial pumps and valves, 900 staff, two plants in Belgium and one in Poland. The CEO came from outside two years ago and is driving an acquisition that would double the group."
+        "en": "Family-owned maker of industrial pumps and valves, 900 staff, two plants in Belgium and one in Poland. The CEO came from outside two years ago and is driving an acquisition that would double the group.",
+        "nl": "Familiebedrijf dat industriële pompen en kleppen maakt, 900 medewerkers, twee fabrieken in België en één in Polen. De CEO kwam twee jaar geleden van buiten en drijft een overname door die de groep zou verdubbelen."
       },
       "environment": {
-        "en": "Hybrid identity: on-premises Active Directory synced to Entra ID, Microsoft 365 for mail and files, an SSL VPN that authenticates against AD with an MFA extension on the RADIUS server. EDR on all servers and laptops, monitored by a managed SOC in office hours. A small SIEM that receives AD, VPN and proxy logs but has few tuned rules."
+        "en": "Hybrid identity: on-premises Active Directory synced to Entra ID, Microsoft 365 for mail and files, an SSL VPN that authenticates against AD with an MFA extension on the RADIUS server. EDR on all servers and laptops, monitored by a managed SOC in office hours. A small SIEM that receives AD, VPN and proxy logs but has few tuned rules.",
+        "nl": "Hybride identiteit: on-premises Active Directory gesynchroniseerd met Entra ID, Microsoft 365 voor mail en bestanden, een SSL-VPN die authenticeert tegen AD met een MFA-extensie op de RADIUS-server. EDR op alle servers en laptops, bewaakt door een beheerde SOC tijdens de kantooruren. Een klein SIEM dat AD-, VPN- en proxylogs ontvangt, maar weinig afgestelde regels heeft."
       },
       "constraints": {
         "en": "Over the years the management team asked IT for a number of exceptions to the security baseline, and got them. Nobody keeps a list and nothing has a review date. Much of Active Directory dates from the ERP rollout in 2017 and has not been cleaned up since. Executives use personal phones and tablets without device management.",
@@ -224,58 +243,70 @@
     "roles": [
       {
         "role": {
-          "en": "Security lead (incident captain)"
+          "en": "Security lead (incident captain)",
+          "nl": "Security lead (incident captain)"
         },
         "plays": {
-          "en": "Runs the response and owns the dice."
+          "en": "Runs the response and owns the dice.",
+          "nl": "Leidt de respons en gooit de dobbelstenen."
         },
         "joins_at": "start"
       },
       {
         "role": {
-          "en": "Infrastructure administrator"
+          "en": "Infrastructure administrator",
+          "nl": "Infrastructuurbeheerder"
         },
         "knows": {
-          "en": "That a group 'GRP-MFA-Exempt-Exec' exists, because he created it last spring on a ticket from the CEO's office so the CEO would stop getting MFA prompts on his new phone. He shares this only when someone asks about exceptions for executives."
+          "en": "That a group 'GRP-MFA-Exempt-Exec' exists, because he created it last spring on a ticket from the CEO's office so the CEO would stop getting MFA prompts on his new phone. He shares this only when someone asks about exceptions for executives.",
+          "nl": "Dat er een groep 'GRP-MFA-Exempt-Exec' bestaat, omdat hij die vorig voorjaar aanmaakte op een ticket van het kabinet van de CEO, zodat de CEO op zijn nieuwe telefoon geen MFA-meldingen meer kreeg. Hij vertelt dit pas als iemand naar uitzonderingen voor directieleden vraagt."
         },
         "joins_at": "start"
       },
       {
         "role": {
-          "en": "Executive assistant to the CEO"
+          "en": "Executive assistant to the CEO",
+          "nl": "Directieassistent van de CEO"
         },
         "knows": {
-          "en": "The CEO's travel plan, that he reads mail on a personal tablet, and that he uses 'the same easy password everywhere so he does not forget it'."
+          "en": "The CEO's travel plan, that he reads mail on a personal tablet, and that he uses 'the same easy password everywhere so he does not forget it'.",
+          "nl": "Het reisplan van de CEO, dat hij zijn mail op een persoonlijke tablet leest en dat hij 'overal hetzelfde eenvoudige wachtwoord gebruikt, zodat hij het niet vergeet'."
         },
         "joins_at": "start"
       },
       {
         "role": {
-          "en": "CFO (acting lead while the CEO travels)"
+          "en": "CFO (acting lead while the CEO travels)",
+          "nl": "CFO (leidt het bedrijf tijdens de afwezigheid van de CEO)"
         },
         "joins_at": "on_request"
       },
       {
         "role": {
-          "en": "HR director"
+          "en": "HR director",
+          "nl": "HR-directeur"
         },
         "joins_at": "roll:4"
       },
       {
         "role": {
-          "en": "Legal counsel"
+          "en": "Legal counsel",
+          "nl": "Juridisch adviseur"
         },
         "knows": {
-          "en": "That the acquisition is under a strict NDA and that a leak may have to be disclosed to the other party."
+          "en": "That the acquisition is under a strict NDA and that a leak may have to be disclosed to the other party.",
+          "nl": "Dat de overname onder een strikt NDA valt en dat een lek mogelijk aan de andere partij gemeld moet worden."
         },
         "joins_at": "on_request"
       },
       {
         "role": {
-          "en": "CEO (played by the Incident Master or a senior participant)"
+          "en": "CEO (played by the Incident Master or a senior participant)",
+          "nl": "CEO (gespeeld door de Incident Master of een senior deelnemer)"
         },
         "plays": {
-          "en": "Reachable only by phone between meetings, impatient, sure his phone is to blame."
+          "en": "Reachable only by phone between meetings, impatient, sure his phone is to blame.",
+          "nl": "Enkel telefonisch bereikbaar tussen vergaderingen door, ongeduldig, ervan overtuigd dat zijn telefoon de oorzaak is."
         },
         "joins_at": "on_request"
       }
@@ -283,26 +314,32 @@
     "stakeholders": [
       {
         "role": {
-          "en": "Chair of the board"
+          "en": "Chair of the board",
+          "nl": "Voorzitter van de raad van bestuur"
         },
         "why": {
-          "en": "Approved the acquisition and will ask whether it must be paused."
+          "en": "Approved the acquisition and will ask whether it must be paused.",
+          "nl": "Keurde de overname goed en zal vragen of die on hold moet."
         }
       },
       {
         "role": {
-          "en": "M&A advisers on both sides"
+          "en": "M&A advisers on both sides",
+          "nl": "M&A-adviseurs aan beide kanten"
         },
         "why": {
-          "en": "Hold the same confidential documents and may need to be warned."
+          "en": "Hold the same confidential documents and may need to be warned.",
+          "nl": "Hebben dezelfde vertrouwelijke documenten en moeten mogelijk gewaarschuwd worden."
         }
       },
       {
         "role": {
-          "en": "National CSIRT and data protection authority"
+          "en": "National CSIRT and data protection authority",
+          "nl": "Nationaal CSIRT en gegevensbeschermingsautoriteit"
         },
         "why": {
-          "en": "Possible notification duties, depending on what left and whose data it was."
+          "en": "Possible notification duties, depending on what left and whose data it was.",
+          "nl": "Mogelijke meldingsplicht, afhankelijk van wat er is weggelekt en van wie de gegevens waren."
         }
       }
     ],
@@ -312,14 +349,17 @@
     },
     "known_at_start": [
       {
-        "en": "The CEO is in Singapore until Thursday, seven hours ahead."
+        "en": "The CEO is in Singapore until Thursday, seven hours ahead.",
+        "nl": "De CEO is tot donderdag in Singapore, zeven uur vooruit."
       },
       {
-        "en": "The board pack contains the draft purchase price and the integration plan for the acquisition."
+        "en": "The board pack contains the draft purchase price and the integration plan for the acquisition.",
+        "nl": "Het boardpack bevat de ontwerpkoopprijs en het integratieplan voor de overname."
       }
     ],
     "rules_note": {
-      "en": "Standard B&B rules: 10 turns, +3 on established procedures."
+      "en": "Standard B&B rules: 10 turns, +3 on established procedures.",
+      "nl": "Standaard B&B-regels: 10 beurten, +3 op vastgelegde procedures."
     }
   },
   "selection": {
@@ -364,7 +404,8 @@
           "name": "User and Entity Behavior Analytics (UEBA)"
         },
         "why": {
-          "en": "Velmont has no behaviour analytics; the licence was cut when the acquisition budget was approved."
+          "en": "Velmont has no behaviour analytics; the licence was cut when the acquisition budget was approved.",
+          "nl": "Velmont heeft geen gedragsanalyse; de licentie werd geschrapt toen het budget voor de overname werd goedgekeurd."
         }
       },
       {
@@ -373,7 +414,8 @@
           "name": "Active Defense and Cyber Deception"
         },
         "why": {
-          "en": "No honey accounts or decoys have ever been deployed."
+          "en": "No honey accounts or decoys have ever been deployed.",
+          "nl": "Er zijn nooit honey accounts of lokmiddelen uitgerold."
         }
       }
     ]
