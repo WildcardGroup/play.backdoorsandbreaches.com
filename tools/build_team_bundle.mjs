@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Wildcard Group, 1 December 2026. Builds the encrypted team bundle of the scenario library.
 //
-// Every scenario of the private library (all of them, with the master layer, drafts and client scenarios too) goes into ONE
-// file, App/team/bundle.json, encrypted with a key that is derived from the team phrase:
+// Every scenario of the private library that is our own (with the master layer, drafts too) goes into ONE file,
+// App/team/bundle.json, encrypted with a key that is derived from the team phrase. Client scenarios are refused: see
+// refuseClientData below. The file:
 //   payload  = gzip(JSON {v, scenarios: [{id, file, json, cover}]}), covers as data: URIs
 //   key      = PBKDF2-SHA256(phrase, random salt, >= 600,000 iterations) -> AES-GCM 256
 //   file     = {format, v, kdf, hash, iter, salt, iv, aad, ct}   (ct = ciphertext + GCM tag, base64)
@@ -73,6 +74,78 @@ export function readLibrary(library) {
   return out;
 }
 
+// Client data never goes on the website, not even encrypted (decision of Tom, 10 December 2026). The bundle is a public
+// file: anyone can download it and guess the phrase offline, and a copy can never be taken back. So the bundle holds our
+// own scenarios only. A scenario is refused when:
+//   - its classification is anything but "public" or "internal" (so "client", and also a missing or misspelt value);
+//   - it has a client_ref, or derived_from_client is true (in meta or in meta.provenance);
+//   - a term of the private denylist (<library>/denylist.txt, the client names) is in its text, its keys, its id or its
+//     file name.
+// One refused scenario stops the whole build: nothing is written. A client scenario does not belong in this library folder.
+// The reasons name the file and the rule only, never the term that hit or the text around it.
+const OWN_CLASSIFICATIONS = new Set(['public', 'internal']);
+
+const fold = (s) => String(s).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// A name of more than one word is found however its words are joined: "Acme Corp", "acme-corp", "ACME  CORP", "acmecorp".
+// A term of one word is taken as it is written (a path fragment with an underscore must not match our own name).
+function termPattern(line) {
+  const words = fold(line).split(/[\s\-]+/).filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(words.join('[\\s\\-_.]*'));
+}
+
+export function loadDenylist(library) {
+  const path = join(library, 'denylist.txt');
+  if (!existsSync(path)) throw new Error('no denylist.txt in the library: client names cannot be checked, nothing written');
+  const terms = [], patterns = [];
+  for (const raw of readFileSync(path, 'utf8').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    if (line.startsWith('re:')) {
+      try { patterns.push(new RegExp(line.slice(3).trim(), 'i')); }
+      catch (e) { throw new Error('denylist.txt has a pattern that cannot be read, nothing written'); }
+    } else terms.push(termPattern(line));
+  }
+  return { terms, patterns };
+}
+
+function allStrings(v, out = []) {
+  if (typeof v === 'string') out.push(v);
+  else if (Array.isArray(v)) v.forEach((x) => allStrings(x, out));
+  else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { out.push(k); allStrings(x, out); }
+  return out;
+}
+
+// Returns the reasons why this scenario may not go in the bundle. Empty = it is one of our own.
+export function clientReasons(item, deny) {
+  const reasons = [];
+  const j = item.json;
+  const meta = j && typeof j === 'object' && j.meta && typeof j.meta === 'object' ? j.meta : null;
+  if (!meta) return ['no meta block, so it cannot be cleared'];
+  if (!OWN_CLASSIFICATIONS.has(meta.classification)) reasons.push('classification is not "public" or "internal"');
+  const prov = meta.provenance && typeof meta.provenance === 'object' ? meta.provenance : {};
+  for (const [where, o] of [['meta', meta], ['meta.provenance', prov]]) {
+    if ('client_ref' in o && String(o.client_ref ?? '').trim() !== '') reasons.push(where + '.client_ref is set');
+    if ('derived_from_client' in o && o.derived_from_client !== false) reasons.push(where + '.derived_from_client is not false');
+  }
+  const texts = allStrings(j).concat([item.id, item.file]);
+  let hits = 0;
+  for (const s of texts) {
+    const f = fold(s);
+    if (deny.terms.some((t) => t.test(f))) hits++;
+    else if (deny.patterns.some((p) => p.test(s) || p.test(f))) hits++;
+  }
+  if (hits) reasons.push('a term of the denylist is in it (' + hits + ' place' + (hits === 1 ? '' : 's') + ')');
+  return reasons;
+}
+
+// Throws when one scenario is refused. The message holds file names and rules only.
+export function refuseClientData(items, library) {
+  const deny = loadDenylist(library);
+  const bad = [];
+  for (const it of items) for (const r of clientReasons(it, deny)) bad.push(it.file + ': ' + r);
+  if (bad.length) throw new Error('client data never goes in the team bundle, nothing written:\n  ' + bad.join('\n  '));
+}
+
 export function phraseFrom1Password() {
   const r = spawnSync('op', ['read', '--no-newline', OP_REF], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   if (r.status !== 0 || !r.stdout) throw new Error('1Password (op read) could not give the team phrase. Unlock 1Password and try again.');
@@ -91,10 +164,12 @@ async function main() {
   const library = resolve(opt('--library', process.env.BNB_SCENARIOS_LIBRARY || join(REPO, '..', 'bnb-scenarios')));
   const out = resolve(opt('--out', join(REPO, 'play.backdoorsandbreaches.com-Engine-V1', 'App', 'team', 'bundle.json')));
   const iter = parseInt(opt('--iterations', '1000000'), 10);
-  const phrase = a.includes('--phrase-stdin') ? phraseFromStdin() : phraseFrom1Password();
-
+  // first the check, then the phrase: a refused library never gets as far as 1Password
   const items = readLibrary(library);
   if (!items.length) throw new Error('no scenarios found in ' + library);
+  refuseClientData(items, library);
+  const phrase = a.includes('--phrase-stdin') ? phraseFromStdin() : phraseFrom1Password();
+
   const payload = { v: 1, scenarios: items };
   const env = await encryptBundle(payload, phrase, iter);
 

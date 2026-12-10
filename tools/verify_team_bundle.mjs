@@ -11,7 +11,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decryptBundle, readLibrary, phraseFrom1Password } from './build_team_bundle.mjs';
+import { decryptBundle, readLibrary, phraseFrom1Password, loadDenylist, clientReasons } from './build_team_bundle.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MASTER_KEYS = ['injects', 'artifacts', 'debrief', 'facilitator', 'human_indicators', 'attack'];
@@ -88,7 +88,14 @@ export async function verifyDeployed(url, phrase, library) {
   out.wrongPhraseRefused = refused;
   if (library) {
     const ids = new Set(data.scenarios.map((s) => s.id));
-    out.missing = readLibrary(library).filter((s) => !ids.has(s.id)).map((s) => s.id);
+    const lib = readLibrary(library);
+    out.missing = lib.filter((s) => !ids.has(s.id)).map((s) => s.id);
+    // a scenario in the bundle that the library does not have (withdrawn, or from somewhere else): a count, not a name
+    const libIds = new Set(lib.map((s) => s.id));
+    out.notInLibrary = data.scenarios.filter((s) => !libIds.has(s.id)).length;
+    // client data never goes in the bundle: the same rules as the build, on what is really deployed
+    const deny = loadDenylist(library);
+    out.clientData = data.scenarios.filter((s) => clientReasons(s, deny).length).length;
   }
   // the encrypted file must not show anything of the scenarios
   const leak = data.scenarios.some((s) => text.includes(s.id) || strings(s.json).slice(0, 20).some((x) => text.includes(x)));
@@ -111,7 +118,7 @@ async function main() {
     const phrase = a.includes('--phrase-stdin') ? readFileSync(0, 'utf8').replace(/\r?\n$/, '') : phraseFrom1Password();
     const v = await verifyDeployed(opt('--url'), phrase, existsSync(library) ? library : null);
     console.log('deployed bundle: ' + JSON.stringify(v));
-    if (!v.wrongPhraseRefused || v.clearTextInBundle || (v.missing && v.missing.length)) bad++;
+    if (!v.wrongPhraseRefused || v.clearTextInBundle || (v.missing && v.missing.length) || v.notInLibrary || v.clientData) bad++;
   }
   process.exit(bad ? 1 : 0);
 }

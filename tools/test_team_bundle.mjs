@@ -5,7 +5,10 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { encryptBundle, decryptBundle, readLibrary } from './build_team_bundle.mjs';
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { encryptBundle, decryptBundle, readLibrary, loadDenylist, clientReasons, refuseClientData } from './build_team_bundle.mjs';
 import { scanSite } from './verify_team_bundle.mjs';
 
 const PHRASE = 'throwaway-phrase-for-tests-1';
@@ -27,6 +30,31 @@ function library() {
   for (const id of ['team-one', 'team-two']) writeFileSync(join(lib, 'scenarios', id + '.json'), JSON.stringify(fakeScenario(id)));
   writeFileSync(join(lib, 'covers', 'team-one.webp'), Buffer.from('RIFF....WEBPfake'));
   return lib;
+}
+
+// A library of our own scenarios (classification internal, no client), with a denylist of made-up client names.
+function ownLibrary(scenarios, denylist = '# private\nGlobex Antwerpen\nre:initech\\d+\n') {
+  const lib = mkdtempSync(join(tmpdir(), 'bnb-own-'));
+  mkdirSync(join(lib, 'scenarios')); mkdirSync(join(lib, 'covers'));
+  if (denylist !== null) writeFileSync(join(lib, 'denylist.txt'), denylist);
+  for (const sc of scenarios) writeFileSync(join(lib, 'scenarios', sc.id + '.json'), JSON.stringify(sc));
+  return lib;
+}
+
+function own(id, change) {
+  const sc = fakeScenario(id);
+  sc.meta.classification = 'internal';
+  sc.scene.lead_in.en = 'A scene text about a made-up company in ' + id;
+  if (change) change(sc);
+  return sc;
+}
+
+const BUILD = fileURLToPath(new URL('./build_team_bundle.mjs', import.meta.url));
+function runBuild(lib) {
+  const out = join(mkdtempSync(join(tmpdir(), 'bnb-out-')), 'team', 'bundle.json');
+  const r = spawnSync(process.execPath, [BUILD, '--library', lib, '--out', out, '--phrase-stdin', '--iterations', String(ITER)],
+    { input: PHRASE + '\n', encoding: 'utf8' });
+  return { status: r.status, text: r.stdout + r.stderr, written: existsSync(out) };
 }
 
 test('the bundle opens with the phrase and holds scenarios and covers', async () => {
@@ -101,6 +129,68 @@ test('a scenario of the public index may show its briefing, never its master lay
   assert.deepEqual(scanSite(site, lib), []);
   writeFileSync(join(app, 'scenarios', 'team-one.public.json'), JSON.stringify({ debrief: fakeScenario('team-one').debrief }));
   assert.ok(scanSite(site, lib).length >= 1);
+});
+
+test('our own scenarios are allowed in the bundle', () => {
+  const lib = ownLibrary([own('own-one'), own('own-two', (s) => { s.meta.classification = 'public'; })]);
+  const deny = loadDenylist(lib);
+  for (const it of readLibrary(lib)) assert.deepEqual(clientReasons(it, deny), []);
+  assert.doesNotThrow(() => refuseClientData(readLibrary(lib), lib));
+  const r = runBuild(lib);
+  assert.equal(r.status, 0, r.text);
+  assert.ok(r.written);
+});
+
+test('client data is refused, wherever the mark is, and nothing is written', () => {
+  const cases = {
+    'classification client': (s) => { s.meta.classification = 'client'; },
+    'classification missing': (s) => { delete s.meta.classification; },
+    'classification misspelt': (s) => { s.meta.classification = 'Public'; },
+    'client_ref in meta': (s) => { s.meta.client_ref = 'client-0001'; },
+    'client_ref in provenance': (s) => { s.meta.provenance = { client_ref: 'client-0001' }; },
+    'derived_from_client true': (s) => { s.meta.provenance = { derived_from_client: true }; },
+    'derived_from_client as text': (s) => { s.meta.provenance = { derived_from_client: 'yes' }; },
+    'no meta block': (s) => { delete s.meta; },
+    'client name in the text': (s) => { s.scene.lead_in.en = 'The night shift at Globex Antwerpen sees an alert'; },
+    'client name, other case and accents': (s) => { s.scene.lead_in.en = 'The night shift at GLOBEX  antwérpen sees an alert'; },
+    'client name written with a hyphen': (s) => { s.injects[0].text.en = 'A call comes in from globex-antwerpen about the outage'; },
+    'client name as a key': (s) => { s.facilitator = { 'Globex Antwerpen': 'x' }; },
+    'client name written as one word': (s) => { s.injects[0].text.en = 'A call comes in from GlobexAntwerpen about the outage'; },
+    'client name by pattern': (s) => { s.debrief.questions.push('What did Initech42 do next?'); },
+  };
+  for (const [name, change] of Object.entries(cases)) {
+    const lib = ownLibrary([own('own-one'), own('own-two', change)]);
+    const deny = loadDenylist(lib);
+    const reasons = readLibrary(lib).flatMap((it) => clientReasons(it, deny));
+    assert.ok(reasons.length >= 1, name + ': not refused');
+    assert.throws(() => refuseClientData(readLibrary(lib), lib), /client data never goes in the team bundle/, name);
+    const r = runBuild(lib);
+    assert.notEqual(r.status, 0, name + ': the build went on');
+    assert.ok(!r.written, name + ': a bundle was written');
+    // the message names the file and the rule, never the client or the text
+    assert.ok(/own-two\.json/.test(r.text), name + ': the file is not named');
+    assert.ok(!/globex|initech|night shift/i.test(r.text), name + ': the message shows the term or the text');
+  }
+});
+
+test('a denylist term of one word does not match our own name written differently', () => {
+  // "wildcard_group" on the list (a path fragment) must not refuse the deck "WildcardGroup" or the author "Wildcard Group"
+  const lib = ownLibrary([own('own-one', (s) => { s.meta.deck = 'WildcardGroup'; s.meta.authors = ['Wildcard Group']; })], 'wildcard_group\n');
+  assert.doesNotThrow(() => refuseClientData(readLibrary(lib), lib));
+  const lib2 = ownLibrary([own('own-one', (s) => { s.scene.lead_in.en = 'See /srv/wildcard_group/files for the notes'; })], 'wildcard_group\n');
+  assert.throws(() => refuseClientData(readLibrary(lib2), lib2), /denylist/);
+});
+
+test('a client name in the file name or id is refused too', () => {
+  const lib = ownLibrary([own('globex-antwerpen-ransomware')]);
+  assert.throws(() => refuseClientData(readLibrary(lib), lib), /denylist/);
+});
+
+test('without a denylist, or with one that cannot be read, nothing is built', () => {
+  const r1 = runBuild(ownLibrary([own('own-one')], null));
+  assert.notEqual(r1.status, 0); assert.ok(!r1.written); assert.match(r1.text, /denylist/);
+  const r2 = runBuild(ownLibrary([own('own-one')], 're:(unclosed\n'));
+  assert.notEqual(r2.status, 0); assert.ok(!r2.written);
 });
 
 test('the build tool and the browser use the same parameters', () => {
