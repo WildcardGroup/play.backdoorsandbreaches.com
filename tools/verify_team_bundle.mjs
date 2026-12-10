@@ -1,21 +1,25 @@
 #!/usr/bin/env node
-// Wildcard Group, 1 December 2026. Checks of the team bundle before and after a deploy. Prints counts only, never text.
+// Wildcard Group, 1 December 2026; hardened 10 December 2026. Checks of the team bundle before and after a deploy.
+// Prints counts and file names only, never text. Run by tools/deploy.sh; without an argument it fails.
 //
 //   node tools/verify_team_bundle.mjs --site <folder> [--library ../bnb-scenarios]
-//        No clear text of a team scenario may be in any file of the folder that will be deployed: not one string of the
-//        master layer of any scenario, and nothing at all of a scenario that is not in the public index.
+//        No clear text of a team scenario may be in any file of the folder that will be deployed: not a piece of the
+//        master layer of any scenario, and nothing at all of a scenario that is not public and approved. Which scenarios
+//        are public is read from the LIBRARY (classification public and status approved), never from the folder itself.
+//        The folder must hold exactly one file under App/team/: a bundle that passes the envelope checks.
 //   node tools/verify_team_bundle.mjs --url https://host/play.backdoorsandbreaches.com-Engine-V1/App [--phrase-stdin]
-//        The deployed bundle opens with the team phrase (from 1Password, or stdin) and not with a wrong one.
-//        With --library it also checks that the bundle holds every scenario of the library.
+//        The deployed bundle opens with the team phrase (from 1Password, or stdin) and not with a wrong one, holds every
+//        scenario of the library and no other, and no client data.
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, resolve, dirname, basename } from 'node:path';
+import { readFileSync, readdirSync, lstatSync, existsSync } from 'node:fs';
+import { join, resolve, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decryptBundle, readLibrary, phraseFrom1Password, loadDenylist, clientReasons } from './build_team_bundle.mjs';
+import { decryptBundle, readLibrary, phraseFrom1Password, loadDenylist, clientReasons, checkEnvelope } from './build_team_bundle.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MASTER_KEYS = ['injects', 'artifacts', 'debrief', 'facilitator', 'human_indicators', 'attack'];
-const MIN_LEN = 30;
+const MIN_LEN = 30, PIECE = 32, STEP = 8;
+const BINARY = /\.(png|jpe?g|webp|gif|ico|woff2?|ttf|mp4)$/i;
 
 // Running text only: card references (decks/...png) and card names are in the deck files by design, so a needle needs
 // at least four spaces (a sentence), not just length.
@@ -31,48 +35,108 @@ function strings(v, out = []) {
   return out;
 }
 
-function walk(dir, out = []) {
-  for (const f of readdirSync(dir)) {
-    const p = join(dir, f);
-    if (statSync(p).isDirectory()) walk(p, out); else out.push(p);
+// One way of writing for the needle and for the haystack: small letters, one space for any white space, quotes and
+// backslashes of JSON taken out, \uXXXX read as the character. So half a sentence, another case or an escaped accent is found.
+function plain(s) {
+  return String(s).replace(/\\u([0-9a-fA-F]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/\\[nrt]/g, ' ').replace(/[\\"]/g, '').replace(/\s+/g, ' ').toLowerCase();
+}
+
+// A sentence as overlapping pieces of 32 characters, one every 8: any 40 characters in a row of it hold a whole piece,
+// so a part of a sentence is enough for a hit.
+function pieces(s) {
+  const p = plain(s).trim();
+  if (p.length <= PIECE) return p.length >= MIN_LEN ? [p] : [];
+  const out = [];
+  for (let i = 0; i + PIECE <= p.length; i += STEP) out.push(p.slice(i, i + PIECE));
+  out.push(p.slice(-PIECE));
+  return out;
+}
+
+// every needle that is in the text: one pass over the text per needle length, not one search per needle
+function found(text, needles, lengths) {
+  const out = new Set();
+  for (const len of lengths) for (let i = 0; i + len <= text.length; i++) {
+    const n = needles.get(text.substr(i, len));
+    if (n) out.add(n);
   }
   return out;
 }
 
-// Returns [{file, id, what}] for every clear-text hit. Empty means clean.
+function walk(dir, out = []) {
+  for (const f of readdirSync(dir)) {
+    const p = join(dir, f);
+    const st = lstatSync(p);
+    if (st.isSymbolicLink()) throw new Error('a link in the folder to deploy: ' + p);
+    if (st.isDirectory()) walk(p, out); else out.push(p);
+  }
+  return out;
+}
+
+const isPublic = (j) => !!j.meta && j.meta.classification === 'public' && j.meta.status === 'approved';
+
+// Returns {hits: [{file, id, what}], needles, scenarios}. hits empty means clean; needles 0 means nothing was checked.
 export function scanSite(siteDir, library) {
   const items = readLibrary(library);
-  const publicIds = new Set();
-  for (const f of walk(siteDir)) {
-    if (basename(f) === 'index.json' && f.includes(join('App', 'scenarios'))) {
-      try { (JSON.parse(readFileSync(f, 'utf8')).scenarios || []).forEach((s) => publicIds.add(s.id)); } catch (e) { /* not an index */ }
+  const masterOf = (j) => {
+    const out = [];
+    MASTER_KEYS.forEach((k) => { if (j[k] !== undefined) strings(j[k], out); });
+    if (j.procedures && j.procedures.rationale) strings(j.procedures.rationale, out);
+    return out;
+  };
+  // a piece that two or more scenarios share (the standard rules line, say) is boilerplate, not the text of one scenario
+  const seenIn = new Map();
+  for (const it of items) for (const s of strings(it.json)) for (const p of pieces(s)) {
+    if (!seenIn.has(p)) seenIn.set(p, new Set());
+    seenIn.get(p).add(it.id);
+  }
+  const needles = new Map();   // piece -> {id, what} (one object per scenario and kind)
+  for (const it of items) {
+    const j = it.json, pub = isPublic(j);
+    const master = new Set(masterOf(j).flatMap(pieces));
+    if (pub) {
+      // a public scenario shows its briefing: a piece that is also in its public part is not a leak of the master layer
+      const rest = { ...j }; MASTER_KEYS.forEach((k) => delete rest[k]);
+      if (rest.procedures) { rest.procedures = { ...rest.procedures }; delete rest.procedures.rationale; }
+      const open = new Set(strings(rest).flatMap(pieces));
+      const tag = { id: it.id, what: 'master layer' };
+      for (const p of master) if (!open.has(p)) needles.set(p, tag);
+    } else {
+      const tag = { id: it.id, what: 'scenario that is not public' };
+      for (const p of strings(j).flatMap(pieces)) needles.set(p, tag);
     }
   }
-  const needles = [];
-  for (const it of items) {
-    const j = it.json;
-    MASTER_KEYS.forEach((k) => { if (j[k] !== undefined) strings(j[k]).forEach((s) => needles.push({ id: it.id, what: 'master ' + k, s })); });
-    if (j.procedures && j.procedures.rationale) strings(j.procedures.rationale).forEach((s) => needles.push({ id: it.id, what: 'master rationale', s }));
-    if (!publicIds.has(it.id)) strings(j).forEach((s) => needles.push({ id: it.id, what: 'non-public scenario', s }));
-  }
-  // a sentence that two or more scenarios share (the standard rules line, say) is boilerplate, not the text of one scenario
-  const count = new Map();
-  for (const it of items) strings(it.json).forEach((t) => count.set(t, new Set([...(count.get(t) || []), it.id])));
-  const unique = needles.filter((n) => count.get(n.s).size === 1);
+  for (const [p] of needles) if (seenIn.get(p) && seenIn.get(p).size > 1) needles.delete(p);
+  const lengths = [...new Set([...needles.keys()].map((p) => p.length))];
+
   const hits = [];
+  const hidden = items.filter((it) => !isPublic(it.json)).map((it) => it.id);
   for (const f of walk(siteDir)) {
     const rel = f.slice(siteDir.length + 1);
-    if (/\.(png|jpe?g|webp|gif|ico|woff2?|ttf|mp4|pdf)$/i.test(f)) continue;
-    const text = readFileSync(f, 'utf8');
-    for (const n of unique) {
-      if (text.includes(n.s)) hits.push({ file: rel, id: n.id, what: n.what });
-      // the same text as JSON-escaped string (a quote or newline inside it)
-      else if (text.includes(JSON.stringify(n.s).slice(1, -1))) hits.push({ file: rel, id: n.id, what: n.what });
-    }
-    // also: the whole scenario ids of non-public scenarios must not be named
-    for (const it of items) if (!publicIds.has(it.id) && text.includes('"' + it.id + '"')) hits.push({ file: rel, id: it.id, what: 'id of a non-public scenario' });
+    // the id of a scenario that is not public must not be named, not in a file name either
+    for (const id of hidden) if (rel.toLowerCase().includes(id)) hits.push({ file: rel, id, what: 'id in a file name' });
+    if (BINARY.test(f)) continue;
+    if (lstatSync(f).size > 20 * 1024 * 1024) throw new Error('a file too large to scan in the folder to deploy: ' + rel);
+    const raw = readFileSync(f, 'utf8');
+    for (const n of found(plain(raw), needles, lengths)) hits.push({ file: rel, id: n.id, what: n.what });
+    for (const id of hidden) if (raw.includes(id)) hits.push({ file: rel, id, what: 'id of a scenario that is not public' });
   }
-  return hits;
+  return { hits, needles: needles.size, scenarios: items.length };
+}
+
+// The folder to deploy holds one file under App/team/: the bundle, in the format the browser accepts.
+export function checkBundleFile(siteDir) {
+  const problems = [];
+  const teams = walk(siteDir).filter((f) => f.split(sep).includes('team') && f.includes(join('App', 'team')));
+  const bundles = teams.filter((f) => f.endsWith(join('App', 'team', 'bundle.json')));
+  if (bundles.length !== 1) problems.push('expected one App/team/bundle.json, found ' + bundles.length);
+  for (const f of teams) if (!bundles.includes(f)) problems.push('a file that does not belong under App/team/: ' + f.slice(siteDir.length + 1));
+  let built = null;
+  for (const f of bundles) {
+    try { const env = JSON.parse(readFileSync(f, 'utf8')); checkEnvelope(env); built = env.built; }
+    catch (e) { problems.push('the bundle is not in the expected format (' + e.message + ')'); }
+  }
+  return { problems, built };
 }
 
 export async function verifyDeployed(url, phrase, library) {
@@ -80,12 +144,13 @@ export async function verifyDeployed(url, phrase, library) {
   if (!r.ok) throw new Error('bundle not served: HTTP ' + r.status);
   const text = await r.text();
   const env = JSON.parse(text);
-  const out = { bytes: text.length, iter: env.iter };
+  const out = { bytes: text.length, iter: env.iter, built: env.built || null };
   const data = await decryptBundle(env, phrase);
   out.scenarios = data.scenarios.length;
-  let refused = false;
-  try { await decryptBundle(env, phrase + ' '); await decryptBundle(env, 'x' + phrase); } catch (e) { refused = true; }
-  out.wrongPhraseRefused = refused;
+  // two wrong phrases, each on its own (white space at the end is trimmed, so that would be the right phrase again)
+  let refused = 0;
+  for (const wrong of [phrase + 'x', 'x' + phrase]) { try { await decryptBundle(env, wrong); } catch (e) { refused++; } }
+  out.wrongPhraseRefused = refused === 2;
   if (library) {
     const ids = new Set(data.scenarios.map((s) => s.id));
     const lib = readLibrary(library);
@@ -105,20 +170,29 @@ export async function verifyDeployed(url, phrase, library) {
 
 async function main() {
   const a = process.argv.slice(2);
-  const opt = (n, d) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : d; };
-  const library = resolve(opt('--library', join(HERE, '..', '..', 'bnb-scenarios')));
+  const opt = (n) => { const i = a.indexOf(n); if (i < 0) return undefined; const v = a[i + 1]; if (!v || v.startsWith('--')) throw new Error(n + ' needs a value'); return v; };
+  const site = opt('--site'), url = opt('--url');
+  if (!site && !url) throw new Error('nothing to check: give --site <folder> and/or --url <base>');
+  const library = resolve(opt('--library') || process.env.BNB_SCENARIOS_LIBRARY || join(HERE, '..', '..', 'bnb-scenarios'));
+  if (!existsSync(join(library, 'scenarios'))) throw new Error('the scenario library is not at ' + library);
   let bad = 0;
-  if (opt('--site')) {
-    const hits = scanSite(resolve(opt('--site')), library);
-    console.log('site scan: ' + hits.length + ' clear-text hits');
-    hits.slice(0, 20).forEach((h) => console.log('  ' + h.file + ' <- ' + h.id + ' (' + h.what + ')'));
-    if (hits.length) bad++;
+  if (site) {
+    const dir = resolve(site);
+    const s = scanSite(dir, library);
+    console.log('site scan: ' + s.hits.length + ' clear-text hits (' + s.needles + ' pieces of text of ' + s.scenarios + ' scenarios looked for)');
+    s.hits.slice(0, 20).forEach((h) => console.log('  ' + h.file + ' <- ' + h.id + ' (' + h.what + ')'));
+    if (s.hits.length) bad++;
+    if (!s.scenarios || s.needles < 100) { console.log('  the scan had almost nothing to look for: that is a failure, not a pass'); bad++; }
+    const b = checkBundleFile(dir);
+    console.log('bundle file: ' + (b.problems.length ? b.problems.length + ' problem(s)' : 'ok, built ' + b.built));
+    b.problems.forEach((p) => console.log('  ' + p));
+    if (b.problems.length) bad++;
   }
-  if (opt('--url')) {
+  if (url) {
     const phrase = a.includes('--phrase-stdin') ? readFileSync(0, 'utf8').replace(/\r?\n$/, '') : phraseFrom1Password();
-    const v = await verifyDeployed(opt('--url'), phrase, existsSync(library) ? library : null);
+    const v = await verifyDeployed(url, phrase, library);
     console.log('deployed bundle: ' + JSON.stringify(v));
-    if (!v.wrongPhraseRefused || v.clearTextInBundle || (v.missing && v.missing.length) || v.notInLibrary || v.clientData) bad++;
+    if (!v.wrongPhraseRefused || v.clearTextInBundle || v.missing.length || v.notInLibrary || v.clientData) bad++;
   }
   process.exit(bad ? 1 : 0);
 }

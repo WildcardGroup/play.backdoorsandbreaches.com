@@ -641,8 +641,10 @@ def build(library, out, schema_dir, check=False, allow_missing_denylist=False, l
         for root_, _, files in os.walk(out):
             for fn in files:
                 rel = os.path.relpath(os.path.join(root_, fn), out)
-                if rel not in managed and (rel.endswith('.public.json') or rel.startswith('covers' + os.sep)):
-                    stale.append(rel + ' (not in the library any more)')
+                # anything the build did not make is reported, not only a public file or a cover: a full scenario that
+                # was copied here by hand must not go unseen
+                if rel not in managed and fn not in ('README.md', '.gitkeep'):
+                    stale.append(rel + ' (not made by the build)')
         if stale:
             log('OUT OF DATE: ' + ', '.join(stale))
             return 1

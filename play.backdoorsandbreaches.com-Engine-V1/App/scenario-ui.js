@@ -122,7 +122,7 @@
       var row = el('div', 'sc-actions');
       if (res.id) {
         var a = el('a', 'sc-btn sc-btn-orange', 'Open with ' + (BB.DECK_NAMES[res.needDeck] || res.needDeck));
-        a.href = root.location.pathname + '?deck=' + encodeURIComponent(res.needDeck) + '&scenario=' + encodeURIComponent(res.id);
+        a.href = '?deck=' + encodeURIComponent(res.needDeck) + '&scenario=' + encodeURIComponent(res.id);
         row.appendChild(a);
       } else {
         var b = el('button', 'sc-btn sc-btn-orange', 'Choose deck');
@@ -584,9 +584,10 @@
           input.value = '';
           select('team');
         }, function (e) {
-          msg.textContent = (e && e.message) || 'The team scenarios could not be opened.';
+          // only our own messages are shown (e.team); the field is emptied whatever went wrong
+          msg.textContent = (e && typeof e.team === 'string' && e.message) || 'The team scenarios could not be opened.';
           msg.className = 'sc-unlock-msg bad';
-          if (e && e.code === 'phrase') { input.value = ''; }
+          input.value = '';
           input.focus();
         }).then(function () { busy = false; go.disabled = false; phrase = null; });
       }
@@ -597,10 +598,21 @@
 
     function showTeamCards() {
       var items = root.BBTeam.list();
-      intro.textContent = items.length + ' team scenarios, unlocked in this page only. Not for a shared screen: use Present mode when the room can see your screen.';
+      var builtOn = root.BBTeam.builtOn ? root.BBTeam.builtOn() : '';
+      intro.textContent = items.length + ' team scenarios' + (builtOn ? ' (file of ' + builtOn + ')' : '') + ', unlocked in this page only. Not for a shared screen: use Present mode when the room can see your screen.';
       var lock = el('button', 'sc-btn sc-btn-ghost', 'Lock again');
       lock.type = 'button';
-      lock.addEventListener('click', function () { root.BBTeam.lock(); select('team'); });
+      lock.addEventListener('click', function () {
+        // A team scenario that is in play stays in the page (panel, cards) after the list is locked. So locking with one
+        // in play means leaving it: the page reloads, as with Reset.
+        var S = BB.state();
+        if (S.active && S.source === 'team') {
+          if (!root.confirm('A team scenario is in play. Locking leaves it: the page reloads and you need the team phrase to open one again. Continue?')) return;
+          BB.reset();
+          return;
+        }
+        root.BBTeam.lock(); select('team');
+      });
       bar.appendChild(lock);
       var list = items.map(function (it) {
         var j = it.json || {}, meta = j.meta || {}, pr = j.presentation || {};
@@ -672,7 +684,7 @@
     play.type = 'button';
     play.addEventListener('click', function () {
       if (s.team) { playTeam(s, m); return; }
-      root.location.href = root.location.pathname + '?deck=' + encodeURIComponent(s.deck) + '&scenario=' + encodeURIComponent(s.id);
+      root.location.href = '?deck=' + encodeURIComponent(s.deck) + '&scenario=' + encodeURIComponent(s.id);
     });
     var again = el('button', 'sc-btn sc-btn-ghost', 'Back');
     again.type = 'button';

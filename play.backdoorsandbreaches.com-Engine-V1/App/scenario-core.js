@@ -401,10 +401,9 @@
     S.injects = model.master ? model.master.injects.map(function (def) { return { def: def, state: 'waiting' }; }) : [];
     S.artifacts = model.master ? model.master.artifacts.map(function (def) { return { def: def, released: false, how: '' }; }) : [];
     lock(model);
-    if (model.master && model.master.facilitator && model.master.facilitator.summary) {
-      var notes = byId('notes');
-      if (notes) { notes.value = text(model.master.facilitator.summary); notes.rows = 8; notes.cols = 34; }
-    }
+    // The facilitator summary is NOT copied into the engine's Notes field any more (10 December 2026): a browser keeps what
+    // is in a form field and puts it back after "Back", so master text came back in a page that was locked again. The
+    // summary is in the Notes tab of the Incident Master panel.
     evalTriggers({ type: 'load' });
     emit('loaded');
   }
@@ -561,7 +560,8 @@
   function switchDeck(deck) {
     if (!DECK_NAMES[deck]) return Promise.reject(new Error('unknown deck "' + deck + '"'));
     try { root.localStorage.setItem('deckKey', deck); } catch (e) {}
-    try { root.history.replaceState(null, '', root.location.pathname + '?deck=' + encodeURIComponent(deck)); } catch (e) {}
+    // a relative URL: a path that starts with two slashes would be read as another host
+    try { root.history.replaceState(null, '', '?deck=' + encodeURIComponent(deck)); } catch (e) {}
     ['proc', 'init', 'pivot', 'c2', 'persist', 'ins', 'cons'].forEach(function (n) { if (root[n] && root[n].length) root[n].length = 0; });
     root.hasConsultants = false; root.hasAddOns = false;
     if (root.jQuery) { root.jQuery('#version').text('Deck: '); root.jQuery('#date').text('Rev. date: '); }
@@ -597,8 +597,25 @@
 
   function reset() {
     var deck = currentDeck();
-    root.location.href = root.location.pathname + '?deck=' + encodeURIComponent(deck);
+    wipeTeam();
+    root.location.href = '?deck=' + encodeURIComponent(deck);
   }
+
+  // Team scenarios leave nothing behind when the page is left. The page itself cannot be emptied in a way a browser is
+  // sure to honour, so two steps: when the page is left, the bundle is locked and the Notes field (which a browser would
+  // put back) is emptied; when a browser brings the page back from its memory ("Back"), it is loaded again from the server
+  // and so starts locked.
+  var teamSeen = false;
+  function wipeTeam() {
+    if (root.BBTeam && root.BBTeam.isUnlocked()) { teamSeen = true; root.BBTeam.lock(); }
+    if (S.source === 'team' && S.active) {
+      teamSeen = true;
+      var notes = byId('notes');
+      if (notes) notes.value = '';
+    }
+  }
+  root.addEventListener('pagehide', wipeTeam);
+  root.addEventListener('pageshow', function (ev) { if (ev.persisted && teamSeen) root.location.reload(); });
 
   root.BBScenario = {
     PHASES: PHASES, PHASE_NAMES: PHASE_NAMES, DECK_NAMES: DECK_NAMES, ADDON: ADDON, VERSION: VERSION,

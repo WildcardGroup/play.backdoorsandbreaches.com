@@ -2,12 +2,18 @@
 # Netlify reads this file from the publish directory (site/) for every deploy method and does not serve it.
 
 # X-Robots-Tag: keep the whole game (pages, card images, notes) out of search engines (MODIFICATIONS.md, item 24)
+# Content-Security-Policy (10 December 2026; MODIFICATIONS.md, item 41). The team phrase is typed on the game page, so
+# no script may come from anywhere but this site and jQuery's CDN (that one is pinned with an integrity hash in the
+# page), and the page may send data only to this site and to Plausible's events endpoint. 'unsafe-inline' stays for
+# now: the BHIS engine uses inline onclick handlers and inline scripts.
 /*
   X-Robots-Tag: noindex
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://code.jquery.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://plausible.io; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
 
 # GPL licence and notes: show them as text in the browser instead of downloading them
 /LICENSE
@@ -35,4 +41,4 @@
 
 # the encrypted team bundle is rebuilt for each deploy: always ask the server (MODIFICATIONS.md, item 39)
 /play.backdoorsandbreaches.com-Engine-V1/App/team/bundle.json
-  Cache-Control: no-cache
+  Cache-Control: no-store

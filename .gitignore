@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 App/team/
 **/App/team/
+.deploy/
+bundle.json
+bundle.json.tmp
