@@ -133,15 +133,20 @@ class BuildTests(unittest.TestCase):
         # a client scenario stays out, and one that says "public" while it has a client_ref stops the whole build
         sc = make_scenario()
         sc['meta']['classification'] = 'client'
-        sc['meta']['client_ref'] = 'client-0001'
+        sc['meta'].setdefault('provenance', {})['client_ref'] = 'client-0001'
         l = self.lib(scenarios=[sc])
         self.assertEqual(l.build(), 0, l.text())
         self.assertEqual(l.read('index.json')['scenarios'], [])
-        sc2 = make_scenario()
-        sc2['meta']['classification'] = 'public'
-        sc2['meta']['client_ref'] = 'client-0001'
-        l2 = self.lib(scenarios=[sc2])
-        self.assertFails(l2, 'client_ref')
+        for where in ('meta', 'provenance'):
+            sc2 = make_scenario()
+            sc2['meta']['classification'] = 'public'
+            target = sc2['meta'] if where == 'meta' else sc2['meta'].setdefault('provenance', {})
+            target['client_ref'] = 'client-0001'
+            l2 = self.lib(scenarios=[sc2])
+            self.assertFails(l2, 'client_ref')
+        sc3 = make_scenario()
+        sc3['meta'].setdefault('provenance', {})['derived_from_client'] = True
+        self.assertFails(self.lib(scenarios=[sc3]), 'derived from a client')
 
     def test_master_layer_never_in_public_file(self):
         l = self.lib()

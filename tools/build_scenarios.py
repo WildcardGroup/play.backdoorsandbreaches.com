@@ -572,8 +572,10 @@ def build(library, out, schema_dir, check=False, allow_missing_denylist=False, l
         cls, status = meta.get('classification'), meta.get('status')
         # A scenario that belongs to a client can never be public, whatever its label says. A client_ref together with
         # classification "public" is a contradiction: stop the whole build instead of guessing which one is right.
-        if str(meta.get('client_ref', '')).strip() and cls == 'public':
-            err('%s: has a client_ref but classification "public". Client scenarios are never published; set classification "client".' % name)
+        prov = meta.get('provenance') if isinstance(meta.get('provenance'), dict) else {}
+        has_client = any(str(v.get('client_ref', '')).strip() or v.get('derived_from_client') is True for v in (meta, prov))
+        if has_client and cls == 'public':
+            err('%s: has a client_ref or is derived from a client, but classification is "public". Client scenarios are never published; set classification "client".' % name)
             continue
         if cls != 'public' or status != 'approved':
             skipped.append((name, 'classification=%s, status=%s' % (cls, status)))
