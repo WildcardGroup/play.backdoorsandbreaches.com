@@ -129,6 +129,20 @@ class BuildTests(unittest.TestCase):
         # both schemas are written next to it
         self.assertTrue(os.path.isfile(os.path.join(l.schemas, 'scenario-public.v0.2.json')))
 
+    def test_client_scenario_is_never_published(self):
+        # a client scenario stays out, and one that says "public" while it has a client_ref stops the whole build
+        sc = make_scenario()
+        sc['meta']['classification'] = 'client'
+        sc['meta']['client_ref'] = 'client-0001'
+        l = self.lib(scenarios=[sc])
+        self.assertEqual(l.build(), 0, l.text())
+        self.assertEqual(l.read('index.json')['scenarios'], [])
+        sc2 = make_scenario()
+        sc2['meta']['classification'] = 'public'
+        sc2['meta']['client_ref'] = 'client-0001'
+        l2 = self.lib(scenarios=[sc2])
+        self.assertFails(l2, 'client_ref')
+
     def test_master_layer_never_in_public_file(self):
         l = self.lib()
         self.assertEqual(l.build(), 0, l.text())
