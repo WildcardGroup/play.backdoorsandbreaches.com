@@ -562,7 +562,7 @@
     function showTeam() {
       var T = root.BBTeam;
       if (T && T.isUnlocked()) return showTeamCards();
-      intro.textContent = 'The team scenarios are for the Wildcard Group team: the whole library, with the master layer, also the concepts and the client scenarios. They are encrypted on this site and open in your browser with the team phrase. Nothing is stored: a reload locks them again.';
+      intro.textContent = 'The team scenarios are for the Wildcard Group team: our own library, with the master layer, also the concepts. No client scenarios: those are never on this site. They are encrypted on this site and open in your browser with the team phrase. Nothing is stored: a reload locks them again.';
       var box = el('div', 'sc-unlock');
       var lab = el('label', null, 'Team phrase');
       var input = document.createElement('input');
