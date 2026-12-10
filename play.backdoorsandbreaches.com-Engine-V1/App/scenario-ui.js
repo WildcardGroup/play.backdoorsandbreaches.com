@@ -742,6 +742,15 @@
   // ---- wiring ------------------------------------------------------------------------------------------------------
   function renderAll() { renderBanner(); renderBrief(); renderGM(); renderDue(); }
 
+  // The round tokens (1, 2, 3 and x) start at the top left, where the scenario banner now is. A token that is still up
+  // there is put just below the banner, once; after that it is the player's to drag anywhere, as in a game without a scenario.
+  function moveTokens() {
+    var tokens = document.querySelectorAll('.counter, .xcounter');
+    for (var i = 0; i < tokens.length; i++) {
+      if (tokens[i].offsetTop < 200) tokens[i].style.top = '200px';
+    }
+  }
+
   BB.on(function (type, d) {
     var S = BB.state();
     switch (type) {
@@ -749,6 +758,7 @@
         $id('sc-controls').hidden = false;
         $id('sc-btn-gm').hidden = false;
         document.body.classList.add('sc-active');
+        moveTokens();
         tab = 'story';
         uiOpen = {};
         renderAll();

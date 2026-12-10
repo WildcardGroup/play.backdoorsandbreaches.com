@@ -39,8 +39,9 @@
 .sc-due[hidden]{display:none}
 
 /* ---- floating panels ---- */
-/* the two token groups (1, 2, 3 and x) sit at the top left of the page; with the banner above them they would cover its label */
-body.sc-active .counter, body.sc-active .xcounter{top:200px !important}
+/* The two token groups (1, 2, 3 and x) sit at the top left of the page; with the banner above them they would cover its
+   label. They are moved down ONCE when a scenario loads (scenario-ui.js, moveTokens), not pinned here: a fixed top with
+   !important let them be dragged sideways only. */
 #scpanel{top:300px;max-height:calc(100vh - 340px)}
 .sc-panel{position:fixed;z-index:20;top:200px;left:24px;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 250px);display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:12px;box-shadow:var(--shadow-strong);overflow:hidden;font-family:var(--head);color:var(--ink);text-align:left}
 .sc-panel[hidden]{display:none}
