@@ -195,6 +195,85 @@ test('the browser module stores nothing and loads nothing from elsewhere', () =>
   assert.deepEqual(code.match(/fetch\(([^,)]*)/g), ["fetch('team/bundle.json'"]);
 });
 
+// ---- the pages: no script of a third party, and statistics that send only what they say ------------------------------------
+
+const ROOT = join(HERE, '..');
+const PAGES = ['index.html', 'core/index.html', 'wildcard/index.html', 'mega-wildcard/index.html', 'play.backdoorsandbreaches.com-Engine-V1/App/index.html'];
+
+test('no page loads a script from elsewhere, except jQuery with an integrity hash', () => {
+  for (const p of PAGES) {
+    const html = readFileSync(join(ROOT, p), 'utf8');
+    for (const tag of html.match(/<script[^>]*\ssrc=["'][^"']+["'][^>]*>/g) || []) {
+      const src = tag.match(/src=["']([^"']+)/)[1];
+      if (!/^(https?:)?\/\//.test(src)) continue;
+      assert.ok(src.startsWith('https://code.jquery.com/') && /integrity="sha(256|384|512)-/.test(tag), p + ': ' + src);
+    }
+    assert.ok(!/plausible\.io\/js/.test(html), p + ' loads the Plausible script');
+    assert.ok(!/<(iframe|object|embed)\b/i.test(html), p + ' embeds something');
+  }
+});
+
+test('the Content-Security-Policy is set for every path and names no other host than the two that are needed', () => {
+  const lines = readFileSync(join(ROOT, '_headers'), 'utf8').split('\n');
+  const start = lines.indexOf('/*');
+  const block = lines.slice(start + 1, lines.findIndex((l, i) => i > start && !/^\s/.test(l) && l.trim() !== ''));
+  const csp = (block.find((l) => /^\s+Content-Security-Policy:/.test(l)) || '').replace(/^\s+Content-Security-Policy:\s*/, '');
+  assert.ok(csp, 'no Content-Security-Policy under /*');
+  const d = Object.fromEntries(csp.split(';').map((x) => x.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
+  assert.deepEqual(d['default-src'], ["'self'"]);
+  assert.deepEqual(d['script-src'], ["'self'", "'unsafe-inline'", 'https://code.jquery.com']);
+  assert.deepEqual(d['connect-src'], ["'self'", 'https://plausible.io']);
+  assert.deepEqual(d['img-src'], ["'self'", 'data:']);
+  assert.deepEqual(d['object-src'], ["'none'"]); assert.deepEqual(d['base-uri'], ["'none'"]);
+  assert.deepEqual(d['form-action'], ["'self'"]); assert.deepEqual(d['frame-ancestors'], ["'self'"]);
+  assert.deepEqual((csp.match(/https?:\/\/[^\s;]+/g) || []).sort(), ['https://code.jquery.com', 'https://plausible.io']);
+});
+
+// Runs assets/wg-analytics.js as it is, on a made-up page, and returns what it tried to send.
+function analytics({ host = 'play.wildcardgroup.be', href, game = true, webdriver = false, ignore = false } = {}) {
+  const sent = [], listeners = {};
+  href = href || 'https://' + host + '/play.backdoorsandbreaches.com-Engine-V1/app/?deck=WildcardGroup&src=linkedin';
+  const store = new Map(ignore ? [['plausible_ignore', 'true']] : []);
+  const storage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
+  const env = {
+    location: new URL(href), navigator: { webdriver }, localStorage: storage, sessionStorage: storage, URL,
+    document: { referrer: 'https://www.linkedin.com/feed/', querySelector: (s) => (game && s === '.cards__single' ? {} : null),
+                addEventListener: (t, f) => { (listeners[t] = listeners[t] || []).push(f); } },
+    fetch: (url, o) => { sent.push({ url, method: o.method, type: o.headers['Content-Type'], body: JSON.parse(o.body) }); return Promise.resolve(); },
+  };
+  new Function(...Object.keys(env), readFileSync(join(ROOT, 'assets', 'wg-analytics.js'), 'utf8'))(...Object.values(env));
+  return { sent, listeners };
+}
+
+test('the statistics go to Plausible only, in its own form, with nothing but the page, the deck and the source', () => {
+  const { sent, listeners } = analytics();
+  assert.deepEqual(sent.map((s) => s.body.n), ['pageview', 'Game opened', 'Wildcard deck chosen']);
+  for (const s of sent) {
+    assert.equal(s.url, 'https://plausible.io/api/event'); assert.equal(s.method, 'POST'); assert.equal(s.type, 'text/plain');
+    assert.equal(s.body.d, 'play.wildcardgroup.be');
+    assert.deepEqual(Object.keys(s.body).filter((k) => !['n', 'u', 'd', 'r', 'p', 'i'].includes(k)), []);
+  }
+  assert.match(sent[0].body.u, /utm_source=linkedin/);
+  assert.deepEqual(sent[1].body.p, { deck: 'WildcardGroup', source: 'linkedin' });
+  assert.equal(sent[1].body.i, false);
+  // a click on a link to another site, and the first card
+  const a = { host: 'example.org', protocol: 'https:', href: 'https://example.org/x' };
+  listeners.click.forEach((f) => f({ type: 'click', target: { closest: (s) => (s === 'a[href]' ? a : null) } }));
+  const card = { getAttribute: () => null };
+  listeners.click.forEach((f) => f({ type: 'click', target: { closest: (s) => (s.startsWith('[class^=') ? card : null) } }));
+  assert.deepEqual(sent.slice(3).map((s) => s.body.n), ['Outbound Link: Click', 'First card revealed']);
+  assert.deepEqual(sent[3].body.p, { url: 'https://example.org/x' });
+});
+
+test('the statistics stay silent anywhere but on the live site', () => {
+  for (const host of ['localhost', '127.0.0.1', 'scenarios-test--wildcardgroup-play.netlify.app', 'play.wildcardgroup.be.evil.example']) {
+    assert.deepEqual(analytics({ host }).sent, [], host);
+  }
+  assert.deepEqual(analytics({ webdriver: true }).sent, [], 'an automated browser');
+  assert.deepEqual(analytics({ ignore: true }).sent, [], 'the plausible_ignore flag');
+  assert.deepEqual(analytics({ game: false }).sent.map((s) => s.body.n), ['pageview'], 'the start page sends a pageview only');
+});
+
 // ---- the clear-text scan of the folder to deploy ------------------------------------------------------------------------
 
 function site(files) {

@@ -54,13 +54,11 @@ function pieces(s) {
 }
 
 // every needle that is in the text: one pass over the text per needle length, not one search per needle
-function found(text, needles, lengths) {
-  const out = new Set();
+function eachFound(text, needles, lengths, cb) {
   for (const len of lengths) for (let i = 0; i + len <= text.length; i++) {
-    const n = needles.get(text.substr(i, len));
-    if (n) out.add(n);
+    const p = text.substr(i, len), n = needles.get(p);
+    if (n) cb(p, n);
   }
-  return out;
 }
 
 function walk(dir, out = []) {
@@ -84,30 +82,36 @@ export function scanSite(siteDir, library) {
     if (j.procedures && j.procedures.rationale) strings(j.procedures.rationale, out);
     return out;
   };
-  // a piece that two or more scenarios share (the standard rules line, say) is boilerplate, not the text of one scenario
-  const seenIn = new Map();
-  for (const it of items) for (const s of strings(it.json)) for (const p of pieces(s)) {
-    if (!seenIn.has(p)) seenIn.set(p, new Set());
-    seenIn.get(p).add(it.id);
-  }
+  const publicPart = (j) => {
+    const rest = { ...j }; MASTER_KEYS.forEach((k) => delete rest[k]);
+    if (rest.procedures) { rest.procedures = { ...rest.procedures }; delete rest.procedures.rationale; }
+    return rest;
+  };
+  // All of it, as it stands in a JSON file (compact and indented), short fields and field names too: in a file a field
+  // name stands right before its text ("en: communications, training..."), and that must compare equal on both sides.
+  const textOf = (v) => plain(JSON.stringify(v)) + '\n' + plain(JSON.stringify(v, null, 2));
+
   const needles = new Map();   // piece -> {id, what} (one object per scenario and kind)
   for (const it of items) {
     const j = it.json, pub = isPublic(j);
-    const master = new Set(masterOf(j).flatMap(pieces));
-    if (pub) {
-      // a public scenario shows its briefing: a piece that is also in its public part is not a leak of the master layer
-      const rest = { ...j }; MASTER_KEYS.forEach((k) => delete rest[k]);
-      if (rest.procedures) { rest.procedures = { ...rest.procedures }; delete rest.procedures.rationale; }
-      const open = new Set(strings(rest).flatMap(pieces));
-      const tag = { id: it.id, what: 'master layer' };
-      for (const p of master) if (!open.has(p)) needles.set(p, tag);
-    } else {
-      const tag = { id: it.id, what: 'scenario that is not public' };
-      for (const p of strings(j).flatMap(pieces)) needles.set(p, tag);
-    }
+    const tag = { id: it.id, what: pub ? 'master layer' : 'scenario that is not public' };
+    for (const p of (pub ? masterOf(j) : strings(j)).flatMap(pieces)) needles.set(p, tag);
   }
-  for (const [p] of needles) if (seenIn.get(p) && seenIn.get(p).size > 1) needles.delete(p);
-  const lengths = [...new Set([...needles.keys()].map((p) => p.length))];
+  let lengths = [...new Set([...needles.keys()].map((p) => p.length))];
+  // What is not a needle, wherever in a sentence it stands:
+  //  - text that another scenario has too (a framework label, the standard rules line, a variant of the same story):
+  //    boilerplate, not the text of one scenario;
+  //  - for a public scenario, master text that its own public part shows as well;
+  //  - text of the library's schema (descriptions and examples), which is published as it is.
+  for (const it of items) {
+    eachFound(textOf(it.json), needles, lengths, (p, n) => { if (n.id !== it.id) needles.delete(p); });
+    if (isPublic(it.json)) eachFound(textOf(publicPart(it.json)), needles, lengths, (p, n) => { if (n.id === it.id) needles.delete(p); });
+  }
+  const schemaDir = join(library, 'schema');
+  if (existsSync(schemaDir)) for (const f of readdirSync(schemaDir)) {
+    if (f.endsWith('.json')) eachFound(plain(readFileSync(join(schemaDir, f), 'utf8')), needles, lengths, (p) => needles.delete(p));
+  }
+  lengths = [...new Set([...needles.keys()].map((p) => p.length))];
 
   const hits = [];
   const hidden = items.filter((it) => !isPublic(it.json)).map((it) => it.id);
@@ -118,8 +122,12 @@ export function scanSite(siteDir, library) {
     if (BINARY.test(f)) continue;
     if (lstatSync(f).size > 20 * 1024 * 1024) throw new Error('a file too large to scan in the folder to deploy: ' + rel);
     const raw = readFileSync(f, 'utf8');
-    for (const n of found(plain(raw), needles, lengths)) hits.push({ file: rel, id: n.id, what: n.what });
     for (const id of hidden) if (raw.includes(id)) hits.push({ file: rel, id, what: 'id of a scenario that is not public' });
+    // The card lists of the decks are the engine's own text: a scenario that quotes a card name or a card's text is not
+    // leaked by the deck. They are still checked for ids, above. (The deploy takes them from the commit, not from a build.)
+    if (/(^|\/)App\/decks\/[^/]+\/carddb\.json$/.test(rel.split(sep).join('/'))) continue;
+    const seen = new Set();
+    eachFound(plain(raw), needles, lengths, (p, n) => { if (!seen.has(n)) { seen.add(n); hits.push({ file: rel, id: n.id, what: n.what }); } });
   }
   return { hits, needles: needles.size, scenarios: items.length };
 }
