@@ -31,8 +31,9 @@ import { fileURLToPath } from 'node:url';
 const subtle = webcrypto.subtle;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '..');
-// The reference can be set in the environment, so the vault and item name need not be in this public file for ever.
-export const OP_REF = process.env.BNB_TEAM_PHRASE_REF || 'op://Wildcard Group/BnB teamscenarios - teamzin/password';
+// The reference names the vault and the item by their ids, not by their names: a name can change (and a name with "&"
+// or "'" in it is not allowed in a reference at all), an id stays. It can also be set in the environment.
+export const OP_REF = process.env.BNB_TEAM_PHRASE_REF || 'op://7rwhkoeb665pwody42omwnxoai/av2k74t4doalizidgcr2vujilq/password';
 const FORMAT = 'bnb-team-bundle';
 const VERSION = 2;
 export const MIN_ITER = 600000, MAX_ITER = 5000000;
