@@ -51,15 +51,33 @@
 .sc-story-step{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 .sc-story-step .sc-phase-card{font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--ink-soft)}
 
-/* ---- changing the detections ("Custom" with a scenario loaded): a click moves a card ---- */
-.sc-adjust{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;max-width:980px;margin:6px auto 14px;padding:10px 16px;
-  background:var(--white);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;font-family:var(--body);font-size:14px;color:var(--navy);text-align:left}
-.sc-adjust[hidden]{display:none}
-.sc-adjust button{flex:none}
-body.sc-adjust #output .proc, body.sc-adjust #remainder .proc, body.sc-adjust #sc-excluded .proc{cursor:pointer}
-body.sc-adjust #output .proc img, body.sc-adjust #remainder .proc img, body.sc-adjust #sc-excluded .proc img{outline:3px dashed var(--orange);outline-offset:2px}
-body.sc-adjust #output .proc:hover img, body.sc-adjust #remainder .proc:hover img, body.sc-adjust #sc-excluded .proc:hover img{outline-style:solid}
-#sc-excluded .proc img{opacity:.7}
+/* ---- changing the detections ("Custom" with a scenario loaded): a window with the cards in three groups ---- */
+.sc-detect{width:min(1240px,100%)}
+.sc-detect .sc-modal-body{padding-bottom:8px}
+.sc-detect-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line);
+  font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
+.sc-detect-h:first-child{margin-top:6px}
+.sc-detect-note{font-size:13px;font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--ink-soft)}
+.sc-detect-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.game .sc-detect-card{display:flex;flex-direction:column;margin:0;padding:0;text-align:left;font-family:var(--head);color:var(--navy);background:var(--white);
+  border:2px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .12s, box-shadow .12s, transform .12s}
+.game .sc-detect-card:hover, .game .sc-detect-card:focus-visible{border-color:var(--orange);box-shadow:var(--shadow-strong);transform:translateY(-2px);outline:0}
+/* the top of the card (its name and what it does) is what tells one detection from another */
+.sc-detect-frame{display:block;aspect-ratio:10/7;overflow:hidden;background:var(--pale)}
+.sc-detect-frame img{display:block;width:100%;height:auto}
+.sc-detect-name{display:block;padding:8px 10px 2px;font-size:13px;font-weight:700;line-height:1.25}
+.sc-detect-do{display:block;padding:0 10px 9px;font-size:12px;font-weight:500;color:var(--ink-soft)}
+.game .sc-detect-established{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.sc-detect-established .sc-detect-name::before{content:"+3 ";color:var(--teal)}
+.sc-detect-excluded .sc-detect-frame img{opacity:.55}
+.sc-detect-msg{min-height:0;margin:0;font-weight:600;color:var(--navy)}
+.sc-detect-msg.on{margin:8px 0 0;padding:8px 12px;background:var(--pale);border-left:4px solid var(--orange);border-radius:6px}
+.sc-detect-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--line);
+  background:var(--pale);border-radius:0 0 14px 14px}
+.game .sc-btn-line{background:var(--white);color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
+.game .sc-btn-line:hover{background:var(--navy);color:var(--white)}
+.game .sc-btn-line:disabled{opacity:.45;cursor:default;background:var(--white);color:var(--navy)}
+@media (max-width:767px){ .sc-detect-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} }
 .sc-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px 9px 14px;background:var(--navy);cursor:move}
 .sc-gm .sc-panel-head{background:var(--teal)}
 .sc-panel-head h2{margin:0;font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--white)}
@@ -164,7 +182,7 @@ body.sc-modal-open{overflow:hidden}
 .sc-backface .sc-actions{margin:0;padding:10px 16px 14px}
 
 /* ---- present mode: nothing of the Incident Master on the shared screen ---- */
-body.sc-present #stpanel, body.sc-present #sc-btn-story, body.sc-present #sc-adjust, body.sc-present #sc-excluded-wrap,
+body.sc-present #stpanel, body.sc-present #sc-btn-story,
 body.sc-present #gmpanel, body.sc-present #dm_solution, body.sc-present #dm_addonsolution, body.sc-present #gmnotes, body.sc-present #sc-btn-gm,
 body.sc-present #addonbuttonSolution, body.sc-present #solution button[onclick^="solutiontoggle"], body.sc-present #solution button[onclick^="notestoggle"]{display:none !important}
 

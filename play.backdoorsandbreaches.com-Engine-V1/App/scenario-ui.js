@@ -198,7 +198,7 @@
     var b = $id('sc-btn-present');
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.textContent = on ? 'Exit present mode' : 'Present mode';
-    if (on) { $id('gmpanel').hidden = true; $id('stpanel').hidden = true; BB.adjustDetections(false); }
+    if (on) { $id('gmpanel').hidden = true; $id('stpanel').hidden = true; if (detectWin) detectWin.close(); }
     BB.state().present = on;
   }
 
@@ -224,13 +224,70 @@
     });
   }
 
-  // ---- changing the detections ("Custom" in the Scenario Tools) -----------------------------------------------------
-  function renderAdjust(on) {
+  // ---- changing the detections ("Custom" in the Scenario Tools): a window of its own ---------------------------------
+  // Three groups of cards. A click moves a card: established -> other, other -> established (four at most), not
+  // available -> other. The page behind follows at once. The attack cards are not in it: the scenario sets them.
+  var detectWin = null;
+  function openDetections() {
     var S = BB.state();
-    document.body.classList.toggle('sc-adjust', !!on);
-    $id('sc-adjust').hidden = !on;
-    $id('sc-excluded-wrap').hidden = !(on && S.active && S.model.sel.excluded.length);
-    if (on) $id('sc-adjust').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!S.active) return;
+    if (detectWin) { detectWin.close(); return; }
+    var m = modal('Detections for this scenario', 'sc-detect');
+    detectWin = m;
+    m.onclose = function () { detectWin = null; };
+    var intro = el('p', 'sc-hint', 'Click a card to move it. The attack cards stay as the scenario sets them. The change is for this session: Reset or a reload brings the scenario\'s own choice back.');
+    var msg = el('p', 'sc-detect-msg');
+    msg.setAttribute('role', 'status');
+    var groups = el('div');
+    add(m.body, intro, msg, groups);
+    var foot = el('div', 'sc-detect-foot');
+    var back = el('button', 'sc-btn sc-btn-line', 'Back to the scenario\'s choice');
+    back.type = 'button';
+    var done = el('button', 'sc-btn sc-btn-orange', 'Done');
+    done.type = 'button';
+    add(foot, back, done);
+    m.box.appendChild(foot);
+    done.addEventListener('click', m.close);
+    back.addEventListener('click', function () { BB.resetDetections(); say(''); });
+
+    function say(text) { msg.textContent = text; msg.className = 'sc-detect-msg' + (text ? ' on' : ''); }
+
+    function tile(group, c, hint) {
+      var b = el('button', 'sc-detect-card sc-detect-' + group);
+      b.type = 'button';
+      b.title = hint;
+      var frame = el('span', 'sc-detect-frame');
+      var img = document.createElement('img');
+      img.src = c.image; img.alt = ''; img.loading = 'lazy';
+      frame.appendChild(img);
+      add(b, frame, el('span', 'sc-detect-name', c.name), el('span', 'sc-detect-do', hint));
+      b.setAttribute('aria-label', c.name + '. ' + hint);
+      b.addEventListener('click', function () {
+        var r = BB.moveDetection(group, c.ref);
+        say(r === 'full' ? 'Four detections are established already. Click one of them first to take it out.' : '');
+      });
+      return b;
+    }
+
+    function section(title, note, group, list, hint) {
+      var h = el('h3', 'sc-detect-h');
+      add(h, el('span', null, title), el('span', 'sc-detect-note', note));
+      var grid = el('div', 'sc-detect-grid');
+      list.forEach(function (c) { grid.appendChild(tile(group, c, hint)); });
+      if (!list.length) grid.appendChild(el('p', 'sc-hint', 'None.'));
+      add(groups, h, grid);
+    }
+
+    m.draw = function () {
+      var d = BB.detections(), top = m.body.scrollTop;
+      empty(groups);
+      section('Established', d.established.length + ' of ' + BB.MAX_ESTABLISHED + ' · +3 to the roll', 'established', d.established, 'Click to take out');
+      section('Other detections', d.other.length + ' cards', 'other', d.other, 'Click to make established');
+      if (d.excluded.length) section('Not available in this organisation', 'as the scenario says', 'excluded', d.excluded, 'Click to make available');
+      back.disabled = !BB.detectionsChanged();
+      m.body.scrollTop = top;
+    };
+    m.draw();
   }
 
   function renderDue() {
@@ -789,6 +846,7 @@
         $id('sc-controls').hidden = false;
         $id('sc-btn-gm').hidden = false;
         document.body.classList.add('sc-active');
+        if (detectWin) detectWin.close();
         moveTokens();
         tab = 'story';
         uiOpen = {};
@@ -811,11 +869,11 @@
       case 'lang':
         renderAll();
         break;
-      case 'adjust': renderAdjust(d.on); break;
+      case 'custom': openDetections(); break;
       case 'detections':
         // the panels name the established and the unavailable detections
         renderBrief(); renderGM();
-        $id('sc-excluded-wrap').hidden = !(S.adjust && S.model.sel.excluded.length);
+        if (detectWin) detectWin.draw();
         break;
       case 'toast': toast(d.msg); break;
       case 'report': showReport(d); break;
@@ -829,7 +887,6 @@
     $id('sc-btn-brief').addEventListener('click', function () { togglePanel('scpanel'); });
     $id('sc-btn-gm').addEventListener('click', function () { togglePanel('gmpanel'); });
     $id('sc-btn-story').addEventListener('click', function () { togglePanel('stpanel'); });
-    $id('sc-adjust-done').addEventListener('click', function () { BB.adjustDetections(false); });
     $id('sc-btn-present').addEventListener('click', function () { setPresent(!document.body.classList.contains('sc-present')); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
       b.addEventListener('click', function () { $id(b.getAttribute('data-close')).hidden = true; });

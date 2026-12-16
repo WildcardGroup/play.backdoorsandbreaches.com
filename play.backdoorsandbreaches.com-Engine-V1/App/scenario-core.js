@@ -333,23 +333,26 @@
     return null;
   }
 
-  // Draws the three groups from model.sel. The other detections are built from the whole deck, not from the engine's pool.
+  // Draws the detections of the page from model.sel and keeps the three groups in S.det for the "Custom" window:
+  // established, other, and not available in the organisation. The other detections are built from the whole deck, not
+  // from the engine's pool.
   function renderDetections(model) {
     var est = {}, exRef = {}, exName = {};   // exName: names that stay out of the other detections (excluded and established)
+    var det = { established: [], other: [], excluded: [] };
+    var item = function (hit) { return { ref: stripQ(hit.entry.image), image: hit.entry.image, name: String(hit.entry.name || '').trim() }; };
     var out = empty(byId('output'));
     model.sel.established.forEach(function (c) {
       var hit = deckHit(c.ref);
       est[stripQ(c.ref)] = true;
       exName[norm(hit.entry.name)] = true;   // the MEGA Deck has several cards with the same name: only the chosen one is shown
       out.appendChild(makeNode('procedure', hit));
+      det.established.push(item(hit));
     });
-    var gone = byId('sc-excluded');
-    if (gone) empty(gone);
     model.sel.excluded.forEach(function (x) {
       var hit = deckHit(x.card.ref);
       exRef[stripQ(x.card.ref)] = true;
       exName[norm(hit.entry.name)] = true;
-      if (gone) gone.appendChild(makeNode('procedure', hit));
+      det.excluded.push(item(hit));
     });
     // The other detections: every procedure card of the deck, but one card per name, as the engine does in its random mode
     // (the MEGA Deck has up to four cards with the same name). A card that a finding or a trigger of the scenario names, or
@@ -368,55 +371,52 @@
     var rest = empty(byId('remainder'));
     data.forEach(function (e, i) {
       if (e.type === 'procedure' && chosen[norm(e.name)] === i && !est[stripQ(e.image)] && !exRef[stripQ(e.image)] && !exName[norm(e.name)]) {
-        rest.appendChild(makeNode('procedure', { entry: e, n: i + 1 }));
+        var hit = { entry: e, n: i + 1 };
+        rest.appendChild(makeNode('procedure', hit));
+        det.other.push(item(hit));
       }
     });
+    S.det = det;
   }
 
   // "Custom" in the Scenario Tools, while a scenario is loaded: the facilitator changes the detections right before the
-  // exercise. The attack cards stay as the scenario sets them. A click on a detection card moves it:
+  // exercise, in a window of its own (scenario-ui.js). The attack cards stay as the scenario sets them. A card moves:
   //   established -> other;  other -> established (four at most);  not available -> other.
-  // The change lives in this page only; Reset or a reload brings the scenario's own choice back.
+  // The change lives in this page only; Reset or a reload brings the scenario's own choice back, and so does
+  // resetDetections. Returns true, or 'full' when four are established already.
   var MAX_ESTABLISHED = 4;
-  function setAdjust(on) {
-    if (!S.active) return;
-    S.adjust = !!on;
-    emit('adjust', { on: S.adjust });
-  }
   function moveDetection(group, ref) {
-    if (!S.active || !S.adjust) return false;
+    if (!S.active) return false;
     var sel = S.model.sel, k = stripQ(ref), hit = deckHit(k);
     if (!hit || hit.entry.type !== 'procedure') return false;
     var same = function (c) { return stripQ(c.ref) === k; };
-    if (group === 'output') {
+    if (group === 'established') {
       sel.established = sel.established.filter(function (c) { return !same(c); });
       sel.kept[k] = true;
-    } else if (group === 'sc-excluded') {
+    } else if (group === 'excluded') {
       sel.excluded = sel.excluded.filter(function (x) { return !same(x.card); });
       sel.kept[k] = true;
-    } else if (group === 'remainder') {
-      if (sel.established.length >= MAX_ESTABLISHED) {
-        toast('Four detections are established. Click one of them first to take it out.');
-        return false;
-      }
+    } else if (group === 'other') {
+      if (sel.established.length >= MAX_ESTABLISHED) return 'full';
       if (!sel.established.some(same)) sel.established.push({ ref: hit.entry.image, name: String(hit.entry.name || '').trim() });
     } else return false;
     renderDetections(S.model);
     emit('detections');
     return true;
   }
-  // In that mode a click on a detection card moves it instead of opening the card. Read in the capture phase, before the
-  // lightbox of the engine.
-  document.addEventListener('click', function (ev) {
-    if (!S.active || !S.adjust || !ev.target.closest) return;
-    var group = ev.target.closest('#output, #remainder, #sc-excluded');
-    if (!group) return;
-    ev.preventDefault();
-    ev.stopImmediatePropagation();
-    var card = ev.target.closest('.proc');
-    var a = card && card.querySelector('a[href]');
-    if (a) moveDetection(group.id, a.getAttribute('href'));
-  }, true);
+  function resetDetections() {
+    if (!S.active) return;
+    var sel = S.model.sel;
+    sel.established = sel.orig.established.slice();
+    sel.excluded = sel.orig.excluded.slice();
+    sel.kept = {};
+    renderDetections(S.model);
+    emit('detections');
+  }
+  function detectionsChanged() {
+    var sel = S.model.sel, refs = function (l) { return l.map(function (c) { return stripQ((c.card || c).ref); }).join('|'); };
+    return refs(sel.established) !== refs(sel.orig.established) || refs(sel.excluded) !== refs(sel.orig.excluded);
+  }
 
   function apply(model, resolved) {
     S.resolved = resolved;
@@ -433,10 +433,9 @@
       empty(byId(SLOT[p][1])).appendChild(n1.cloneNode(true));
     });
 
-    S.adjust = false;
     model.sel.kept = {};
+    model.sel.orig = { established: model.sel.established.slice(), excluded: model.sel.excluded.slice() };
     renderDetections(model);
-    emit('adjust', { on: false });
 
     renderStart();
     empty(byId('e'));   // an inject of an earlier scenario is not part of this one
@@ -487,10 +486,10 @@
       origs[name] = root[name];
       root[name] = function () { toast('A scenario is loaded: the random tools are off. "Custom" changes the detections. Use Reset to leave the scenario.'); };
     });
-    // "Custom" does not open the engine's builder (that would let the attack cards go): it switches the detections to
-    // "click to move"
+    // "Custom" does not open the engine's builder (that would let the attack cards go): it opens the window in which the
+    // detections are chosen (scenario-ui.js)
     origs.customtoggle = root.customtoggle;
-    root.customtoggle = function () { setAdjust(!S.adjust); };
+    root.customtoggle = function () { emit('custom'); };
     // flipping the scenario cards back also starts a fresh round for the panel
     origs.flipBack = root.flipBack;
     root.flipBack = function () {
@@ -694,7 +693,8 @@
     state: function () { return S; }, on: on, emit: emit,
     pick: pick, pickIn: pickIn, defaultLang: defaultLang, text: text, rich: rich, setLang: setLang, toast: toast,
     load: load, loadTeam: loadTeam, switchDeck: switchDeck, boot: boot, reset: reset, validate: validateScenario,
-    adjustDetections: setAdjust, moveDetection: moveDetection,
+    detections: function () { return S.det; }, moveDetection: moveDetection, resetDetections: resetDetections,
+    detectionsChanged: detectionsChanged, MAX_ESTABLISHED: MAX_ESTABLISHED,
     useFinding: useFinding, releaseArtifact: releaseArtifact, showArtifact: showArtifact,
     playInject: playInject, playNextDue: playNextDue, dueCount: dueCount, makeTextCard: makeTextCard,
     currentDeck: currentDeck, stripQ: stripQ
