@@ -52,7 +52,7 @@
 .sc-story-step .sc-phase-card{font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--ink-soft)}
 
 /* ---- changing the detections ("Custom" with a scenario loaded): a window with the cards in three groups ---- */
-.sc-detect{width:min(1240px,100%)}
+.sc-modal-box.sc-detect{width:min(1320px,100%)}
 .sc-detect .sc-modal-body{padding-bottom:8px}
 .sc-detect-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line);
   font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
