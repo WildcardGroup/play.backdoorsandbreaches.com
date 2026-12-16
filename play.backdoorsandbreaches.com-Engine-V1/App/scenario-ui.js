@@ -198,8 +198,39 @@
     var b = $id('sc-btn-present');
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.textContent = on ? 'Exit present mode' : 'Present mode';
-    if (on) { $id('gmpanel').hidden = true; }
+    if (on) { $id('gmpanel').hidden = true; $id('stpanel').hidden = true; BB.adjustDetections(false); }
     BB.state().present = on;
+  }
+
+  // ---- storyline panel (for the facilitator: the attack as a story, step by step) -----------------------------------
+  // The four steps of the attack with their card, in the words of the scenario. It is the master layer, so a public
+  // scenario has none and present mode hides it.
+  function renderStory() {
+    var S = BB.state();
+    var body = empty($id('stpanelbody'));
+    var has = !!(S.active && S.model.master);
+    $id('sc-btn-story').hidden = !has;
+    if (!has) { $id('stpanel').hidden = true; return; }
+    var A = S.model.master.attack;
+    body.appendChild(el('p', 'sc-hint', 'The whole attack, step by step. For the facilitator: present mode hides this panel.'));
+    PHASES.forEach(function (p, i) {
+      var ph = A[p];
+      if (!ph) return;
+      var h = el('h4', 'sc-h sc-story-step');
+      add(h, el('span', null, (i + 1) + ' · ' + NAMES[p]), el('span', 'sc-phase-card', cardName(ph.card)));
+      body.appendChild(h);
+      if (ph.timeframe) body.appendChild(rt('p', ph.timeframe, 'sc-time'));
+      body.appendChild(rt('p', ph.narrative, 'sc-read'));
+    });
+  }
+
+  // ---- changing the detections ("Custom" in the Scenario Tools) -----------------------------------------------------
+  function renderAdjust(on) {
+    var S = BB.state();
+    document.body.classList.toggle('sc-adjust', !!on);
+    $id('sc-adjust').hidden = !on;
+    $id('sc-excluded-wrap').hidden = !(on && S.active && S.model.sel.excluded.length);
+    if (on) $id('sc-adjust').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function renderDue() {
@@ -740,7 +771,7 @@
   }
 
   // ---- wiring ------------------------------------------------------------------------------------------------------
-  function renderAll() { renderBanner(); renderBrief(); renderGM(); renderDue(); }
+  function renderAll() { renderBanner(); renderBrief(); renderGM(); renderStory(); renderDue(); }
 
   // The round tokens (1, 2, 3 and x) start at the top left, where the scenario banner now is. A token that is still up
   // there is put just below the banner, once; after that it is the player's to drag anywhere, as in a game without a scenario.
@@ -780,6 +811,12 @@
       case 'lang':
         renderAll();
         break;
+      case 'adjust': renderAdjust(d.on); break;
+      case 'detections':
+        // the panels name the established and the unavailable detections
+        renderBrief(); renderGM();
+        $id('sc-excluded-wrap').hidden = !(S.adjust && S.model.sel.excluded.length);
+        break;
       case 'toast': toast(d.msg); break;
       case 'report': showReport(d); break;
       case 'handout': showHandout(); break;
@@ -791,12 +828,14 @@
     $id('scenarioselectoropen').addEventListener('click', openPicker);
     $id('sc-btn-brief').addEventListener('click', function () { togglePanel('scpanel'); });
     $id('sc-btn-gm').addEventListener('click', function () { togglePanel('gmpanel'); });
+    $id('sc-btn-story').addEventListener('click', function () { togglePanel('stpanel'); });
+    $id('sc-adjust-done').addEventListener('click', function () { BB.adjustDetections(false); });
     $id('sc-btn-present').addEventListener('click', function () { setPresent(!document.body.classList.contains('sc-present')); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
       b.addEventListener('click', function () { $id(b.getAttribute('data-close')).hidden = true; });
     });
     // draggable like the other panels (ui-script.js); the panels exist in index.html before ui-script.js runs
-    if (root.dragElement) { root.dragElement($id('scpanel')); root.dragElement($id('gmpanel')); }
+    if (root.dragElement) { root.dragElement($id('scpanel')); root.dragElement($id('gmpanel')); root.dragElement($id('stpanel')); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 

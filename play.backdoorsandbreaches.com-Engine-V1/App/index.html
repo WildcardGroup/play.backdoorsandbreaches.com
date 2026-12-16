@@ -35,7 +35,7 @@
   <link href="lightbox.css" rel="stylesheet" />
   <link rel="stylesheet" href="../../assets/wildcard.css?v=20261020c">
   <link rel="stylesheet" href="wildcard-game.css?v=20261020c">
-  <link rel="stylesheet" href="scenario.css?v=20261210b">
+  <link rel="stylesheet" href="scenario.css?v=20261216">
 <!-- Privacy-friendly analytics by Plausible: EU-hosted, no cookies, no personal data. No script of a third party runs on
      this page (the team phrase is typed here): assets/wg-analytics.js sends the pageview and the game events itself. -->
 <script defer src="../../assets/wg-analytics.js?v=20261210"></script>
@@ -95,6 +95,7 @@
     <span id="sc-controls" hidden>
       <button id="sc-btn-brief" type="button">Briefing</button>
       <button id="sc-btn-gm" type="button">Incident Master <span id="sc-due" class="sc-due" hidden></span></button>
+      <button id="sc-btn-story" type="button" hidden>Storyline</button>
       <button id="sc-btn-present" type="button" aria-pressed="false">Present mode</button>
       |
     </span>
@@ -237,11 +238,21 @@
   <center>
     <h1 tabindex="0" class="title">DETECTIONS</h1></header>
   
+  <!-- Wildcard Group, 16 December 2026: "Custom" with a scenario loaded lets the facilitator move detection cards -->
+  <div id="sc-adjust" class="sc-adjust" hidden role="status">
+    <span><strong>Changing the detections.</strong> Click a card to move it between Established and Other (four established at most). The attack cards stay as the scenario sets them.</span>
+    <button id="sc-adjust-done" type="button">Done</button>
+  </div>
   <p class="proc-label">Established Detections <span>+3 to the roll</span></p>
       <div class="establishedprocs" id="output"></div>
       <div style="clear:both; margin-bottom:10px;"></div>
   <p class="proc-label">Other Detections</p>
       <div class="otherprocs" id="remainder"></div>
+  <div id="sc-excluded-wrap" hidden>
+      <div style="clear:both; margin-bottom:10px;"></div>
+  <p class="proc-label">Not available in this organisation <span>click a card to make it available</span></p>
+      <div class="otherprocs" id="sc-excluded"></div>
+  </div>
   </center>
   <div style="clear:both; margin-bottom:10px;"></div>
   
@@ -304,6 +315,10 @@
   <div id="scpanel" class="sc-panel" hidden role="region" aria-label="Scenario briefing">
     <div id="scpanelheader" class="sc-panel-head"><h2>Briefing</h2><button type="button" class="sc-x" data-close="scpanel" aria-label="Close briefing">&times;</button></div>
     <div id="scpanelbody" class="sc-body"></div>
+  </div>
+  <div id="stpanel" class="sc-panel sc-story" hidden role="region" aria-label="Storyline">
+    <div id="stpanelheader" class="sc-panel-head"><h2>Storyline</h2><button type="button" class="sc-x" data-close="stpanel" aria-label="Close storyline">&times;</button></div>
+    <div id="stpanelbody" class="sc-body"></div>
   </div>
   <div id="gmpanel" class="sc-panel sc-gm" hidden role="region" aria-label="Incident Master panel">
     <div id="gmpanelheader" class="sc-panel-head"><h2>Incident Master</h2><button type="button" class="sc-x" data-close="gmpanel" aria-label="Close Incident Master panel">&times;</button></div>
@@ -408,9 +423,9 @@
   <script type="text/javascript" src="deck-script.js"></script>
   <!-- Wildcard Group, 1 December 2026: scenario library, loader and Incident Master panel -->
   <script type="text/javascript" src="scenario-validate.js?v=20261201"></script>
-  <script type="text/javascript" src="scenario-core.js?v=20261210"></script>
+  <script type="text/javascript" src="scenario-core.js?v=20261216"></script>
   <script type="text/javascript" src="scenario-team.js?v=20261210"></script>
-  <script type="text/javascript" src="scenario-ui.js?v=20261210b"></script>
+  <script type="text/javascript" src="scenario-ui.js?v=20261216"></script>
   <!-- Wildcard Group: moving wave bundle in the two bands (falls back to the static bands) -->
   <script type="text/javascript" src="wildcard-bands.js?v=20261020c"></script>
 

@@ -323,6 +323,101 @@
     }
   }
 
+  // ---- detections: established, other, not available ----------------------------------------------------------------
+  // A card of the scenario is in the resolved map; any other procedure card of the deck is looked up in the card list.
+  function deckHit(ref) {
+    var k = stripQ(ref), hit = S.resolved && S.resolved.map[k];
+    if (hit) return hit;
+    var data = (root.cardData && root.cardData.data) || [];
+    for (var i = 0; i < data.length; i++) if (stripQ(data[i].image) === k) return { entry: data[i], n: i + 1 };
+    return null;
+  }
+
+  // Draws the three groups from model.sel. The other detections are built from the whole deck, not from the engine's pool.
+  function renderDetections(model) {
+    var est = {}, exRef = {}, exName = {};   // exName: names that stay out of the other detections (excluded and established)
+    var out = empty(byId('output'));
+    model.sel.established.forEach(function (c) {
+      var hit = deckHit(c.ref);
+      est[stripQ(c.ref)] = true;
+      exName[norm(hit.entry.name)] = true;   // the MEGA Deck has several cards with the same name: only the chosen one is shown
+      out.appendChild(makeNode('procedure', hit));
+    });
+    var gone = byId('sc-excluded');
+    if (gone) empty(gone);
+    model.sel.excluded.forEach(function (x) {
+      var hit = deckHit(x.card.ref);
+      exRef[stripQ(x.card.ref)] = true;
+      exName[norm(hit.entry.name)] = true;
+      if (gone) gone.appendChild(makeNode('procedure', hit));
+    });
+    // The other detections: every procedure card of the deck, but one card per name, as the engine does in its random mode
+    // (the MEGA Deck has up to four cards with the same name). A card that a finding or a trigger of the scenario names, or
+    // that the facilitator took out of another group, wins over the first card of its name.
+    var wanted = {};
+    requirements(model).forEach(function (r) { if (r.type === 'procedure') wanted[stripQ(r.card.ref)] = true; });
+    Object.keys(model.sel.kept || {}).forEach(function (k) { wanted[k] = true; });
+    var chosen = {};   // name -> index of the card shown
+    var data = (root.cardData && root.cardData.data) || [];
+    data.forEach(function (e, i) {
+      if (e.type !== 'procedure') return;
+      var k = stripQ(e.image), nm = norm(e.name);
+      if (est[k] || exRef[k] || exName[nm]) return;
+      if (chosen[nm] === undefined || (wanted[k] && !wanted[stripQ(data[chosen[nm]].image)])) chosen[nm] = i;
+    });
+    var rest = empty(byId('remainder'));
+    data.forEach(function (e, i) {
+      if (e.type === 'procedure' && chosen[norm(e.name)] === i && !est[stripQ(e.image)] && !exRef[stripQ(e.image)] && !exName[norm(e.name)]) {
+        rest.appendChild(makeNode('procedure', { entry: e, n: i + 1 }));
+      }
+    });
+  }
+
+  // "Custom" in the Scenario Tools, while a scenario is loaded: the facilitator changes the detections right before the
+  // exercise. The attack cards stay as the scenario sets them. A click on a detection card moves it:
+  //   established -> other;  other -> established (four at most);  not available -> other.
+  // The change lives in this page only; Reset or a reload brings the scenario's own choice back.
+  var MAX_ESTABLISHED = 4;
+  function setAdjust(on) {
+    if (!S.active) return;
+    S.adjust = !!on;
+    emit('adjust', { on: S.adjust });
+  }
+  function moveDetection(group, ref) {
+    if (!S.active || !S.adjust) return false;
+    var sel = S.model.sel, k = stripQ(ref), hit = deckHit(k);
+    if (!hit || hit.entry.type !== 'procedure') return false;
+    var same = function (c) { return stripQ(c.ref) === k; };
+    if (group === 'output') {
+      sel.established = sel.established.filter(function (c) { return !same(c); });
+      sel.kept[k] = true;
+    } else if (group === 'sc-excluded') {
+      sel.excluded = sel.excluded.filter(function (x) { return !same(x.card); });
+      sel.kept[k] = true;
+    } else if (group === 'remainder') {
+      if (sel.established.length >= MAX_ESTABLISHED) {
+        toast('Four detections are established. Click one of them first to take it out.');
+        return false;
+      }
+      if (!sel.established.some(same)) sel.established.push({ ref: hit.entry.image, name: String(hit.entry.name || '').trim() });
+    } else return false;
+    renderDetections(S.model);
+    emit('detections');
+    return true;
+  }
+  // In that mode a click on a detection card moves it instead of opening the card. Read in the capture phase, before the
+  // lightbox of the engine.
+  document.addEventListener('click', function (ev) {
+    if (!S.active || !S.adjust || !ev.target.closest) return;
+    var group = ev.target.closest('#output, #remainder, #sc-excluded');
+    if (!group) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    var card = ev.target.closest('.proc');
+    var a = card && card.querySelector('a[href]');
+    if (a) moveDetection(group.id, a.getAttribute('href'));
+  }, true);
+
   function apply(model, resolved) {
     S.resolved = resolved;
     S.model = model;
@@ -338,37 +433,10 @@
       empty(byId(SLOT[p][1])).appendChild(n1.cloneNode(true));
     });
 
-    // established detections and the rest. The rest is built from the whole deck, not from the engine's pool
-    var est = {}, exRef = {}, exName = {};   // exName: names that stay out of the other detections (excluded and established)
-    var out = empty(byId('output'));
-    model.sel.established.forEach(function (c) {
-      est[stripQ(c.ref)] = true;
-      exName[norm(cardHit(c).entry.name)] = true;   // the MEGA Deck has several cards with the same name: only the chosen one is shown
-      out.appendChild(makeNode('procedure', cardHit(c)));
-    });
-    model.sel.excluded.forEach(function (x) {
-      exRef[stripQ(x.card.ref)] = true;
-      exName[norm(cardHit(x.card).entry.name)] = true;
-    });
-    // The other detections: every procedure card of the deck, but one card per name, as the engine does in its random mode
-    // (the MEGA Deck has up to four cards with the same name). A card that a finding or a trigger of the scenario names wins
-    // over the first card of its name, so what the Incident Master expects can be picked.
-    var wanted = {};
-    requirements(model).forEach(function (r) { if (r.type === 'procedure') wanted[stripQ(r.card.ref)] = true; });
-    var chosen = {};   // name -> index of the card shown
-    var data = (root.cardData && root.cardData.data) || [];
-    data.forEach(function (e, i) {
-      if (e.type !== 'procedure') return;
-      var k = stripQ(e.image), nm = norm(e.name);
-      if (est[k] || exRef[k] || exName[nm]) return;
-      if (chosen[nm] === undefined || (wanted[k] && !wanted[stripQ(data[chosen[nm]].image)])) chosen[nm] = i;
-    });
-    var rest = empty(byId('remainder'));
-    data.forEach(function (e, i) {
-      if (e.type === 'procedure' && chosen[norm(e.name)] === i && !est[stripQ(e.image)] && !exRef[stripQ(e.image)] && !exName[norm(e.name)]) {
-        rest.appendChild(makeNode('procedure', { entry: e, n: i + 1 }));
-      }
-    });
+    S.adjust = false;
+    model.sel.kept = {};
+    renderDetections(model);
+    emit('adjust', { on: false });
 
     renderStart();
     empty(byId('e'));   // an inject of an earlier scenario is not part of this one
@@ -415,10 +483,14 @@
     root.update_ins = (model.master && model.master.injects.length) ? function () { playNextDue(); } : origs.update_ins;
     if (origs.locked) return;
     origs.locked = true;
-    ['rando', 'randcondition', 'clearcondition', 'customtoggle'].forEach(function (name) {
+    ['rando', 'randcondition', 'clearcondition'].forEach(function (name) {
       origs[name] = root[name];
-      root[name] = function () { toast('A scenario is loaded: the random and custom tools are off. Use Reset to leave the scenario.'); };
+      root[name] = function () { toast('A scenario is loaded: the random tools are off. "Custom" changes the detections. Use Reset to leave the scenario.'); };
     });
+    // "Custom" does not open the engine's builder (that would let the attack cards go): it switches the detections to
+    // "click to move"
+    origs.customtoggle = root.customtoggle;
+    root.customtoggle = function () { setAdjust(!S.adjust); };
     // flipping the scenario cards back also starts a fresh round for the panel
     origs.flipBack = root.flipBack;
     root.flipBack = function () {
@@ -622,6 +694,7 @@
     state: function () { return S; }, on: on, emit: emit,
     pick: pick, pickIn: pickIn, defaultLang: defaultLang, text: text, rich: rich, setLang: setLang, toast: toast,
     load: load, loadTeam: loadTeam, switchDeck: switchDeck, boot: boot, reset: reset, validate: validateScenario,
+    adjustDetections: setAdjust, moveDetection: moveDetection,
     useFinding: useFinding, releaseArtifact: releaseArtifact, showArtifact: showArtifact,
     playInject: playInject, playNextDue: playNextDue, dueCount: dueCount, makeTextCard: makeTextCard,
     currentDeck: currentDeck, stripQ: stripQ
