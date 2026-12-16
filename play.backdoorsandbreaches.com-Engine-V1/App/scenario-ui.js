@@ -224,6 +224,21 @@
     });
   }
 
+  // a magnifying glass with a plus, as SVG nodes
+  function magnifier() {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '18'); svg.setAttribute('height', '18'); svg.setAttribute('aria-hidden', 'true');
+    [['circle', { cx: 10, cy: 10, r: 6.5 }], ['line', { x1: 15, y1: 15, x2: 21, y2: 21 }], ['line', { x1: 10, y1: 7, x2: 10, y2: 13 }], ['line', { x1: 7, y1: 10, x2: 13, y2: 10 }]]
+      .forEach(function (d) {
+        var n = document.createElementNS(NS, d[0]);
+        Object.keys(d[1]).forEach(function (k) { n.setAttribute(k, d[1][k]); });
+        n.setAttribute('fill', 'none'); n.setAttribute('stroke', 'currentColor'); n.setAttribute('stroke-width', '2.4'); n.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(n);
+      });
+    return svg;
+  }
+
   // ---- changing the detections ("Custom" in the Scenario Tools): a window of its own ---------------------------------
   // Three groups of cards. A click moves a card: established -> other, other -> established (four at most), not
   // available -> other. The page behind follows at once. The attack cards are not in it: the scenario sets them.
@@ -252,8 +267,34 @@
 
     function say(text) { msg.textContent = text; msg.className = 'sc-detect-msg' + (text ? ' on' : ''); }
 
+    function move(group, c) {
+      var r = BB.moveDetection(group, c.ref);
+      say(r === 'full' ? 'Four detections are established already. Click one of them first to take it out.' : '');
+    }
+
+    // The card, large, in the middle: the whole card can be read. From there the same move can be made.
+    function zoom(group, c, hint) {
+      var z = modal(c.name, 'sc-zoom');
+      var img = document.createElement('img');
+      img.src = c.image; img.alt = c.name; img.className = 'sc-zoom-img';
+      z.body.appendChild(img);
+      var zf = el('div', 'sc-detect-foot');
+      var act = el('button', 'sc-btn sc-btn-orange', hint.replace(/^Click to /, '').replace(/^./, function (ch) { return ch.toUpperCase(); }));
+      act.type = 'button';
+      var shut = el('button', 'sc-btn sc-btn-line', 'Close');
+      shut.type = 'button';
+      add(zf, shut, act);
+      z.box.appendChild(zf);
+      shut.addEventListener('click', z.close);
+      act.addEventListener('click', function () { z.close(); move(group, c); });
+      // a click on the card itself closes it too, as in the game
+      img.addEventListener('click', z.close);
+    }
+
+    // A tile has two buttons: the card itself (a click moves it) and a round one at the top right (enlarge).
     function tile(group, c, hint) {
-      var b = el('button', 'sc-detect-card sc-detect-' + group);
+      var card = el('div', 'sc-detect-card sc-detect-' + group);
+      var b = el('button', 'sc-detect-move');
       b.type = 'button';
       b.title = hint;
       var frame = el('span', 'sc-detect-frame');
@@ -262,11 +303,15 @@
       frame.appendChild(img);
       add(b, frame, el('span', 'sc-detect-name', c.name), el('span', 'sc-detect-do', hint));
       b.setAttribute('aria-label', c.name + '. ' + hint);
-      b.addEventListener('click', function () {
-        var r = BB.moveDetection(group, c.ref);
-        say(r === 'full' ? 'Four detections are established already. Click one of them first to take it out.' : '');
-      });
-      return b;
+      b.addEventListener('click', function () { move(group, c); });
+      var zb = el('button', 'sc-detect-zoom');
+      zb.type = 'button';
+      zb.title = 'Enlarge the card';
+      zb.setAttribute('aria-label', 'Enlarge ' + c.name);
+      zb.appendChild(magnifier());
+      zb.addEventListener('click', function () { zoom(group, c, hint); });
+      add(card, b, zb);
+      return card;
     }
 
     function section(title, note, group, list, hint) {

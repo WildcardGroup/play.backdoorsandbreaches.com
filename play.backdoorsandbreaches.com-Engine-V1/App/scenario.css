@@ -59,9 +59,20 @@
 .sc-detect-h:first-child{margin-top:6px}
 .sc-detect-note{font-size:13px;font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--ink-soft)}
 .sc-detect-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
-.game .sc-detect-card{display:flex;flex-direction:column;margin:0;padding:0;text-align:left;font-family:var(--head);color:var(--navy);background:var(--white);
-  border:2px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .12s, box-shadow .12s, transform .12s}
-.game .sc-detect-card:hover, .game .sc-detect-card:focus-visible{border-color:var(--orange);box-shadow:var(--shadow-strong);transform:translateY(-2px);outline:0}
+.game .sc-detect-card{position:relative;display:flex;flex-direction:column;margin:0;padding:0;font-family:var(--head);color:var(--navy);background:var(--white);
+  border:2px solid var(--line);border-radius:10px;overflow:hidden;transition:border-color .12s, box-shadow .12s, transform .12s}
+.game .sc-detect-card:hover, .game .sc-detect-card:focus-within{border-color:var(--orange);box-shadow:var(--shadow-strong);transform:translateY(-2px)}
+/* the card itself is one button (a click moves it); the round button at the top right enlarges it */
+.game .sc-detect-move{display:flex;flex-direction:column;flex:1;width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+  font:inherit;color:inherit;text-align:left;cursor:pointer}
+.game .sc-detect-move:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
+.game .sc-detect-zoom{position:absolute;top:8px;right:8px;display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0;
+  border:2px solid var(--white);border-radius:50%;background:var(--navy);color:var(--white);box-shadow:0 2px 8px rgba(11,38,65,.35);cursor:zoom-in}
+.game .sc-detect-zoom:hover, .game .sc-detect-zoom:focus-visible{background:var(--orange);color:var(--navy);outline:0}
+/* the card, large */
+.sc-modal-box.sc-zoom{width:auto;max-width:min(760px,100%)}
+.sc-zoom .sc-modal-body{padding:14px;display:flex;justify-content:center;background:var(--pale)}
+.sc-zoom-img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100vh - 190px);border-radius:10px;box-shadow:var(--shadow-strong);cursor:zoom-out}
 /* the top of the card (its name and what it does) is what tells one detection from another */
 .sc-detect-frame{display:block;aspect-ratio:10/7;overflow:hidden;background:var(--pale)}
 .sc-detect-frame img{display:block;width:100%;height:auto}
