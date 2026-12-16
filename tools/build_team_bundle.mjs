@@ -31,9 +31,11 @@ import { fileURLToPath } from 'node:url';
 const subtle = webcrypto.subtle;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '..');
-// The reference names the vault and the item by their ids, not by their names: a name can change (and a name with "&"
-// or "'" in it is not allowed in a reference at all), an id stays. It can also be set in the environment.
-export const OP_REF = process.env.BNB_TEAM_PHRASE_REF || 'op://7rwhkoeb665pwody42omwnxoai/av2k74t4doalizidgcr2vujilq/password';
+// Where the team phrase is: the vault by its id, the item by what its title says. The item is looked up each time,
+// because neither a fixed name nor a fixed id held: its name got an "&" (not allowed in a secret reference), and its id
+// changed when the item was moved. A full reference can be given in the environment instead (BNB_TEAM_PHRASE_REF).
+const OP_VAULT = process.env.BNB_TEAM_PHRASE_VAULT || '7rwhkoeb665pwody42omwnxoai';
+const OP_TITLE = /teamscenario.*teamzin/i;
 const FORMAT = 'bnb-team-bundle';
 const VERSION = 2;
 export const MIN_ITER = 600000, MAX_ITER = 5000000;
@@ -206,8 +208,21 @@ export function ownPayload(library) {
   return { v: 1, scenarios: items };
 }
 
+// Reads the phrase. `op item list` gives titles and ids only, never a field; `op read` gives the one field. Both outputs
+// stay in memory. The messages say what is wrong without naming more than the vault's item count.
 export function phraseFrom1Password() {
-  const r = spawnSync('op', ['read', '--no-newline', OP_REF], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const op = (args) => spawnSync('op', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  let ref = process.env.BNB_TEAM_PHRASE_REF;
+  if (!ref) {
+    const l = op(['item', 'list', '--vault', OP_VAULT, '--format', 'json']);
+    if (l.status !== 0) throw new Error('1Password could not list the vault of the team phrase. Unlock 1Password and try again.');
+    let items;
+    try { items = JSON.parse(l.stdout); } catch (e) { throw new Error('1Password gave a list that cannot be read.'); }
+    const hits = items.filter((i) => OP_TITLE.test(String(i.title || '')));
+    if (hits.length !== 1) throw new Error('the vault must hold exactly one item with "teamscenarios" and "teamzin" in its title; found ' + hits.length + '.');
+    ref = 'op://' + OP_VAULT + '/' + hits[0].id + '/password';
+  }
+  const r = op(['read', '--no-newline', ref]);
   if (r.status !== 0 || !r.stdout) throw new Error('1Password (op read) could not give the team phrase. Unlock 1Password and try again.');
   return r.stdout;
 }
